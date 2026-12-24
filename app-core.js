@@ -1,4 +1,4 @@
-app_core_js = r'''// ============================================================================
+// ============================================================================
 // ASIX RENTAL MOBIL SENDIRI (ASX-RNT) — Hybrid White-Label v1.0
 // File Frontend 3 dari 5: app-core.js
 //
@@ -1113,79 +1113,11 @@ app_core_js = r'''// ===========================================================
   window.handleSaveOwnerBackend = handleSaveOwnerBackend;
   window.confirmResetBackendToOnboarding = confirmResetBackendToOnboarding;
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootstrapApp);
-  } else {
+  // Dengan atribut defer, readyState sudah 'interactive' saat script jalan,
+  // sedangkan DOMContentLoaded baru aktif SETELAH semua script defer (core, public, admin) selesai dimuat.
+  if (document.readyState === 'complete') {
     bootstrapApp();
+  } else {
+    document.addEventListener('DOMContentLoaded', bootstrapApp);
   }
 })();
-'''
-
-with open('app-core.js', 'w', encoding='utf-8') as f:
-    f.write(app_core_js)
-
-# Validasi sintaks JS (brace/paren/bracket balance) + cross-check semua ID terhadap index.html
-import re
-
-def check_js_balance(src):
-    i, n, line = 0, len(src), 1
-    stack = []
-    pairs = {'{': '}', '(': ')', '[': ']'}
-    closers = {'}': '{', ')': '(', ']': '['}
-    in_regex_allowed = True
-    while i < n:
-        ch = src[i]
-        if ch == '\n':
-            line += 1; i += 1; continue
-        if ch == '/' and i + 1 < n and src[i+1] == '/':
-            i += 2
-            while i < n and src[i] != '\n': i += 1
-            continue
-        if ch == '/' and i + 1 < n and src[i+1] == '*':
-            i += 2
-            while i + 1 < n and not (src[i] == '*' and src[i+1] == '/'):
-                if src[i] == '\n': line += 1
-                i += 1
-            i += 2; continue
-        if ch in ("'", '"', '`'):
-            q = ch; i += 1
-            while i < n and src[i] != q:
-                if src[i] == '\\': i += 2; continue
-                if src[i] == '\n': line += 1
-                i += 1
-            i += 1; in_regex_allowed = False; continue
-        if ch == '/' and in_regex_allowed:
-            i += 1; in_class = False
-            while i < n:
-                if src[i] == '\\': i += 2; continue
-                if src[i] == '[': in_class = True
-                elif src[i] == ']': in_class = False
-                elif src[i] == '/' and not in_class:
-                    i += 1
-                    while i < n and src[i].isalpha(): i += 1
-                    break
-                i += 1
-            in_regex_allowed = False; continue
-        if ch in pairs:
-            stack.append((ch, line)); in_regex_allowed = True
-        elif ch in closers:
-            if not stack or stack[-1][0] != closers[ch]:
-                return f"Mismatch {ch} at line {line}, stack: {stack[-1] if stack else None}"
-            stack.pop(); in_regex_allowed = (ch == '{')
-        elif ch in '=,(:!&|?;+':
-            in_regex_allowed = True
-        elif not ch.isspace():
-            in_regex_allowed = False
-        i += 1
-    return "OK — 100% balanced!" if not stack else f"Unclosed: {stack}"
-
-with open('index.html', 'r', encoding='utf-8') as f:
-    html_text = f.read()
-
-html_ids = set(re.findall(r'\bid="([^"]+)"', html_text))
-js_ids = set(re.findall(r"getElementById\('([^']+)'\)", app_core_js))
-missing_ids = js_ids - html_ids
-
-print("Total lines app-core.js:", len(app_core_js.splitlines()))
-print("JS syntax balance:", check_js_balance(app_core_js))
-print("Checked DOM IDs:", len(js_ids), "| Missing in index.html:", missing_ids)
