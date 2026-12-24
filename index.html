@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Asix Rental Mobil Sendiri — Sewa Mobil Nyaman, Aman &amp; Terpercaya</title>
+
+  <!-- Favicon & PWA Dinamis (otomatis sinkron dengan logo & warna klien via app-core.js) -->
+  <link id="appFavicon" rel="icon" type="image/png" href="/icon-192.png">
+  <link id="appAppleIcon" rel="apple-touch-icon" sizes="180x180" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta id="metaThemeColor" name="theme-color" content="#0D9488">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta id="metaAppTitle" name="apple-mobile-web-app-title" content="Asix Rental">
+  <meta name="description" content="Sewa mobil nyaman, aman & terpercaya — lepas kunci atau dengan sopir berpengalaman. Booking instan tanpa perlu membuat akun.">
+
+  <!-- Google Fonts & Material Symbols Rounded -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Red+Hat+Display:wght@700;800&family=Source+Code+Pro:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0" rel="stylesheet">
+
+  <!-- Stylesheet Modular -->
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+  <!-- TOAST NOTIFIKASI CUSTOM -->
+  <div id="toastContainer" class="ar-toast-container" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       0. HALAMAN ONBOARDING STANDAR ASIX STUDIO (7 ELEMEN BAKU)
+       Muncul otomatis hanya jika belum ada ?api= di URL & belum ada koneksi
+       ======================================================================== -->
+  <section id="onboardingView" class="ar-onboard-screen ar-hidden" aria-label="Koneksi Awal Aplikasi">
+    <div class="ar-onboard-card">
+      <!-- Elemen 1: Badge Pil Atas -->
+      <div class="ar-onboard-badge">
+        <span class="material-symbols-rounded" aria-hidden="true">verified</span>
+        <span>Asix Studio</span>
+      </div>
+
+      <!-- Elemen 2: Logo Tengah -->
+      <div class="ar-onboard-logo" id="onboardLogoWrap">
+        <img src="/logo-asix.png" alt="Logo Asix Studio" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:#FF6B00; font-family:var(--font-display); font-weight:800; font-size:24px;">ASIX</span>
+      </div>
+
+      <!-- Elemen 3: Pil Judul Aplikasi -->
+      <div class="ar-onboard-app-pill">Asix Rental Mobil Sendiri</div>
+
+      <!-- Elemen 4: Kotak Sambutan & Instruksi -->
+      <div class="ar-onboard-welcome">
+        <strong>Selamat Datang di Asix Studio</strong>
+        <span class="ar-onboard-sub">Kelola Armada, Booking &amp; Bisnis Rental Mobilmu Sendiri</span>
+        <span class="ar-onboard-hint">Tempel link dari team asix di bawah ini</span>
+      </div>
+
+      <!-- Elemen 5 & 6: Input Dual-Mode + CTA Full-Width -->
+      <form id="formOnboarding" class="ar-onboard-form" onsubmit="event.preventDefault(); handleOnboardingSubmit();">
+        <input
+          id="onboardApiInput"
+          type="text"
+          class="ar-onboard-input ar-mono"
+          placeholder="tempel kode dari team asix ke sini"
+          autocomplete="off"
+          required>
+        <button id="btnOnboardingConnect" type="submit" class="ar-onboard-cta">
+          <span>Buka Aplikasi Rental &rarr;</span>
+        </button>
+      </form>
+
+      <!-- Elemen 7: Kotak Footer Branding -->
+      <div class="ar-onboard-footer">
+        <strong>Powered by Asix Studio</strong>
+        <span>Ingin punya web app custom sendiri?</span>
+        <a id="onboardWaSupport" href="https://wa.me/6285113148357" target="_blank" rel="noopener noreferrer" class="ar-onboard-wa-link">
+          <span class="material-symbols-rounded" style="font-size:16px;" aria-hidden="true">chat</span>
+          <span>Hub Asix Studio 0851-1314-8357</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       1. TAMPILAN PUBLIK (PENYEWA TANPA LOGIN) — 4 PANEL + BOTTOM NAV HP
+       ======================================================================== -->
+  <div id="publicView" class="ar-hidden">
+
+    <!-- STICKY TOP WRAPPER: RUNNING TEXT DI PALING ATAS + HEADER NAVBAR -->
+    <div class="ar-top-sticky">
+      <!-- Running Text Kontras Tinggi (otomatis tampil jika diisi, tidak tenggelam saat scroll) -->
+      <div id="runningTextBar" class="ar-running-bar ar-hidden" role="marquee" aria-label="Pengumuman Rental">
+        <div id="runningTextTrack" class="ar-running-track"></div>
+      </div>
+
+      <!-- Top Navbar -->
+      <header class="ar-navbar">
+        <div class="ar-container ar-navbar-inner">
+          <div class="ar-brand" onclick="switchPublicTab('home')">
+            <span id="navLogoWrap" class="ar-brand-logo">
+              <span class="material-symbols-rounded" aria-hidden="true">directions_car</span>
+            </span>
+            <div class="ar-brand-text">
+              <strong id="navBrandTitle">Asix Rental Mobil</strong>
+              <span id="navBrandTagline">Sewa Mobil Nyaman, Aman &amp; Terpercaya</span>
+            </div>
+          </div>
+
+          <!-- Navigasi Desktop (4 Panel) -->
+          <nav class="ar-nav-links" aria-label="Navigasi Utama">
+            <button type="button" class="ar-nav-btn active" data-pub-tab="home" onclick="switchPublicTab('home')">Home</button>
+            <button type="button" class="ar-nav-btn" data-pub-tab="lokasi" onclick="switchPublicTab('lokasi')">Lokasi</button>
+            <button type="button" class="ar-nav-btn" data-pub-tab="sk" onclick="switchPublicTab('sk')">Syarat &amp; Ketentuan</button>
+            <button type="button" class="ar-nav-btn" data-pub-tab="tracking" onclick="switchPublicTab('tracking')">Cek Status</button>
+          </nav>
+
+          <!-- Aksi Header: Toggle Light/Dark + Ikon Login -->
+          <div class="ar-nav-actions">
+            <button type="button" class="ar-icon-glass-btn" onclick="toggleAppTheme()" aria-label="Ganti Mode Terang atau Gelap" title="Ganti Mode Terang / Gelap">
+              <span id="pubThemeIcon" class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+            </button>
+            <button type="button" class="ar-icon-glass-btn" onclick="openModal('modalLogin')" aria-label="Login Admin dan Sopir" title="Login Admin &amp; Sopir">
+              <span class="material-symbols-rounded" aria-hidden="true">lock</span>
+            </button>
+          </div>
+        </div>
+      </header>
+    </div>
+
+    <!-- PANEL 1: HOME (HERO EXECUTIVE REVEAL + FILTER + KATALOG ARMADA) -->
+    <div id="panelPublicHome" class="ar-public-panel">
+      <section id="heroSection" class="ar-hero">
+        <div class="ar-container">
+          <div class="ar-hero-badge">
+            <span class="material-symbols-rounded" aria-hidden="true">verified</span>
+            <span id="heroPromoText">Sewa Harian &amp; Mingguan — Booking Instan 24 Jam</span>
+          </div>
+
+          <h1 class="ar-hero-title">
+            <span class="ar-hero-lead">BEBAS JALAN MULAI DI SINI BERSAMA </span>
+            <span id="heroBrandAnimated" class="ar-hero-brand-wrap">
+              <span class="ar-hero-word" style="--i:0;">ASIX</span>
+              <span class="ar-hero-word" style="--i:1;">RENTAL</span>
+              <span class="ar-hero-word" style="--i:2;">MOBIL</span>
+              <span class="ar-hero-underline" aria-hidden="true"></span>
+            </span>
+          </h1>
+
+          <p id="heroSubText" class="ar-hero-sub">Pilihan armada terawat, harga transparan, lepas kunci atau dengan sopir berpengalaman. Booking instan tanpa perlu membuat akun.</p>
+
+          <div class="ar-hero-cta">
+            <button type="button" class="ar-btn ar-btn-primary" onclick="scrollToSection('katalogSection')">
+              <span class="material-symbols-rounded" aria-hidden="true">directions_car</span>
+              <span>Lihat Armada</span>
+            </button>
+            <button type="button" class="ar-btn ar-btn-outline-dark" onclick="switchPublicTab('tracking')">
+              <span class="material-symbols-rounded" aria-hidden="true">search</span>
+              <span>Cek Status Pesanan</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Search & Filter Bar -->
+      <div class="ar-container">
+        <form id="filterForm" class="ar-filter-card" onsubmit="event.preventDefault(); applyPublicFilter(true);">
+          <div class="ar-filter-grid">
+            <div class="ar-field">
+              <label class="ar-label" for="fltSearch">Cari Mobil / Merek</label>
+              <input id="fltSearch" type="text" class="ar-input" placeholder="Contoh: Avanza, Innova, Brio...">
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="fltTglMulai">Tanggal Mulai</label>
+              <input id="fltTglMulai" type="date" class="ar-input">
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="fltTglSelesai">Tanggal Selesai</label>
+              <input id="fltTglSelesai" type="date" class="ar-input">
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="fltTransmisi">Transmisi</label>
+              <select id="fltTransmisi" class="ar-select">
+                <option value="semua">Semua Transmisi</option>
+                <option value="Automatic">Automatic</option>
+                <option value="Manual">Manual</option>
+              </select>
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="fltKategori">Kategori</label>
+              <select id="fltKategori" class="ar-select">
+                <option value="semua">Semua Kategori</option>
+              </select>
+            </div>
+            <div class="ar-field">
+              <button type="submit" class="ar-btn ar-btn-primary" style="width:100%;">
+                <span class="material-symbols-rounded" aria-hidden="true">search</span>
+                <span>Cari</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Katalog Armada -->
+      <section id="katalogSection" class="ar-section">
+        <div class="ar-container">
+          <div class="ar-section-head">
+            <div>
+              <h2 class="ar-section-title">KATALOG ARMADA</h2>
+              <p class="ar-section-sub">Status ketersediaan diperbarui real-time sesuai tanggal yang Anda pilih.</p>
+            </div>
+            <span id="fleetCount" class="ar-badge ar-badge-dark ar-mono">Memuat armada...</span>
+          </div>
+
+          <div id="fleetGrid" class="ar-fleet-grid"></div>
+
+          <div id="fleetLoadMoreWrap" class="ar-hidden" style="text-align:center; margin-top:24px;">
+            <button id="btnLoadMoreFleet" type="button" class="ar-btn ar-btn-outline" onclick="loadMorePublicFleet()">
+              <span class="material-symbols-rounded" aria-hidden="true">expand_more</span>
+              <span>Muat Lebih Banyak</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PANEL 2: LOKASI GARASI DINAMIS (GOOGLE MAPS INTERAKTIF) -->
+    <div id="panelPublicLokasi" class="ar-public-panel ar-hidden">
+      <section class="ar-section">
+        <div class="ar-container">
+          <div class="ar-section-head">
+            <div>
+              <h2 class="ar-section-title">LOKASI GARASI</h2>
+              <p class="ar-section-sub">Klik tombol di bawah atau peta untuk langsung membuka petunjuk arah menuju garasi kami.</p>
+            </div>
+          </div>
+
+          <div class="ar-card" style="padding:14px;">
+            <div class="ar-map-frame-wrap">
+              <iframe
+                id="lokasiMapIframe"
+                class="ar-map-iframe"
+                title="Peta Lokasi Garasi Rental"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                src="about:blank">
+              </iframe>
+            </div>
+
+            <div style="margin-top:16px; display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; align-items:flex-start; gap:10px;">
+                <span class="material-symbols-rounded" style="color:var(--brand-accent); font-size:24px;" aria-hidden="true">location_on</span>
+                <div>
+                  <strong id="lokasiNamaGarasi" style="font-size:15px;">Garasi Utama</strong>
+                  <div id="lokasiAlamatGarasi" style="font-size:13px; color:var(--text-muted); margin-top:2px;">-</div>
+                  <div id="lokasiKoordinatText" class="ar-mono" style="font-size:12px; color:var(--text-muted); margin-top:2px;">-</div>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                <a id="btnMapsDirection" href="#" target="_blank" rel="noopener noreferrer" class="ar-btn ar-btn-primary">
+                  <span class="material-symbols-rounded" aria-hidden="true">directions</span>
+                  <span>Petunjuk Arah (Google Maps)</span>
+                </a>
+                <a id="btnMapsOpen" href="#" target="_blank" rel="noopener noreferrer" class="ar-btn ar-btn-dark">
+                  <span class="material-symbols-rounded" aria-hidden="true">map</span>
+                  <span>Buka di Peta</span>
+                </a>
+                <button type="button" class="ar-btn ar-btn-outline" onclick="salinLokasiGarasi()">
+                  <span class="material-symbols-rounded" aria-hidden="true">content_copy</span>
+                  <span>Salin Koordinat</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PANEL 3: SYARAT & KETENTUAN SEWA -->
+    <div id="panelPublicSk" class="ar-public-panel ar-hidden">
+      <section class="ar-section">
+        <div class="ar-container">
+          <div class="ar-section-head">
+            <div>
+              <h2 class="ar-section-title">SYARAT &amp; KETENTUAN SEWA</h2>
+              <p class="ar-section-sub">Informasi penting sebelum melakukan pemesanan unit armada.</p>
+            </div>
+          </div>
+          <div class="ar-form-grid-2">
+            <div class="ar-card" style="margin-bottom:0;">
+              <h3 class="ar-card-title" style="margin-bottom:10px;">Ketentuan Penyewaan</h3>
+              <div id="skPublicText" style="white-space:pre-line; color:var(--text-muted);">Memuat syarat &amp; ketentuan...</div>
+            </div>
+            <div class="ar-card" style="margin-bottom:0;">
+              <h3 class="ar-card-title" style="margin-bottom:10px;">Informasi Rekening &amp; Biaya Tambahan</h3>
+              <div id="rekeningPublicText" style="white-space:pre-line; color:var(--text-muted); margin-bottom:12px;">Memuat info rekening...</div>
+              <div class="ar-calc-box">
+                <div class="ar-calc-row"><span>Biaya Antar / Jemput Unit</span><strong id="infoBiayaAntar" class="ar-mono">Rp 0</strong></div>
+                <div class="ar-calc-row"><span>Tarif Jasa Sopir / Hari</span><strong id="infoTarifSopir" class="ar-mono">Rp 0</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PANEL 4: CEK STATUS PESANAN & UNDUH INVOICE PDF -->
+    <div id="panelPublicTracking" class="ar-public-panel ar-hidden">
+      <section class="ar-dark-band">
+        <div class="ar-container">
+          <div class="ar-tracking-card">
+            <h2 class="ar-section-title" style="color:var(--text-on-dark);">CEK STATUS PESANAN</h2>
+            <p style="color:var(--text-on-dark-muted); margin:6px 0 0;">Masukkan Kode Booking dan Nomor WhatsApp Anda untuk memantau status, rincian pembayaran, atau mengunduh Invoice PDF.</p>
+
+            <form id="trackingForm" class="ar-tracking-form" onsubmit="event.preventDefault(); handleCekStatus();">
+              <div class="ar-field">
+                <label class="ar-label" for="trkKode">Kode Booking</label>
+                <input id="trkKode" type="text" class="ar-input ar-mono" placeholder="Contoh: RNT-20261224-0001" required>
+              </div>
+              <div class="ar-field">
+                <label class="ar-label" for="trkNoHp">Nomor WhatsApp</label>
+                <input id="trkNoHp" type="tel" class="ar-input ar-mono" placeholder="Contoh: 081234567890" required>
+              </div>
+              <div class="ar-field">
+                <button id="btnCekStatus" type="submit" class="ar-btn ar-btn-primary" style="width:100%;">
+                  <span class="material-symbols-rounded" aria-hidden="true">search</span>
+                  <span>Lacak Pesanan</span>
+                </button>
+              </div>
+            </form>
+
+            <div id="trackingResult" class="ar-tracking-result ar-hidden"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Watermark Branding Resmi Asix Studio (Oranye, Putih, Hitam) -->
+    <footer class="ar-watermark-bar">
+      <a id="pubWatermarkLink" href="https://wa.me/6285113148357" target="_blank" rel="noopener noreferrer" class="ar-watermark-pill">
+        <span>Powered by <strong>Asix Studio</strong></span>
+        <span>&bull;</span>
+        <span id="pubWatermarkWa">0851-1314-8357</span>
+      </a>
+    </footer>
+
+    <!-- Floating WhatsApp Button -->
+    <a id="waFloatingBtn" href="https://wa.me/6285113148357" target="_blank" rel="noopener noreferrer" class="ar-wa-fab" aria-label="Chat WhatsApp Rental">
+      <span class="material-symbols-rounded" aria-hidden="true">chat</span>
+      <span id="waFabLabel">Chat Admin</span>
+    </a>
+
+    <!-- Bottom Navigation Bar 4 Panel (HP < 768px) -->
+    <nav class="ar-bottom-nav" aria-label="Menu Navigasi Bawah">
+      <button type="button" class="ar-bottom-item active" data-pub-tab="home" onclick="switchPublicTab('home')">
+        <span class="material-symbols-rounded" aria-hidden="true">home</span>
+        <span>Home</span>
+      </button>
+      <button type="button" class="ar-bottom-item" data-pub-tab="lokasi" onclick="switchPublicTab('lokasi')">
+        <span class="material-symbols-rounded" aria-hidden="true">location_on</span>
+        <span>Lokasi</span>
+      </button>
+      <button type="button" class="ar-bottom-item" data-pub-tab="sk" onclick="switchPublicTab('sk')">
+        <span class="material-symbols-rounded" aria-hidden="true">description</span>
+        <span>S&amp;K</span>
+      </button>
+      <button type="button" class="ar-bottom-item" data-pub-tab="tracking" onclick="switchPublicTab('tracking')">
+        <span class="material-symbols-rounded" aria-hidden="true">receipt_long</span>
+        <span>Cek Status</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========================================================================
+       2. PANEL ADMIN / OWNER (COLLAPSIBLE SIDEBAR >= 768px, DRAWER < 768px)
+       ======================================================================== -->
+  <div id="adminView" class="ar-admin-shell ar-hidden">
+    <div id="sidebarBackdrop" class="ar-sidebar-backdrop" onclick="toggleAdminSidebar(false)"></div>
+
+    <aside id="adminSidebar" class="ar-sidebar" aria-label="Menu Panel Admin">
+      <div class="ar-sidebar-head">
+        <div class="ar-brand" onclick="switchAdminTab('dashboard')">
+          <span id="adminLogoWrap" class="ar-brand-logo">
+            <span class="material-symbols-rounded" aria-hidden="true">directions_car</span>
+          </span>
+          <div class="ar-brand-text">
+            <strong id="adminBrandTitle">Panel Admin</strong>
+            <span>Manajemen Operasional</span>
+          </div>
+        </div>
+        <button type="button" class="ar-icon-glass-btn" onclick="toggleAdminSidebar()" aria-label="Perkecil atau tutup sidebar" title="Toggle Sidebar">
+          <span class="material-symbols-rounded" aria-hidden="true">menu_open</span>
+        </button>
+      </div>
+
+      <nav class="ar-sidebar-nav">
+        <button type="button" class="ar-side-item active" data-tab="dashboard" onclick="switchAdminTab('dashboard')">
+          <span class="material-symbols-rounded" aria-hidden="true">dashboard</span>
+          <span class="ar-side-label">Dashboard Utama</span>
+        </button>
+        <button type="button" class="ar-side-item" data-tab="armada" onclick="switchAdminTab('armada')">
+          <span class="material-symbols-rounded" aria-hidden="true">directions_car</span>
+          <span class="ar-side-label">Manajemen Armada</span>
+        </button>
+        <button type="button" class="ar-side-item" data-tab="booking" onclick="switchAdminTab('booking')">
+          <span class="material-symbols-rounded" aria-hidden="true">assignment</span>
+          <span class="ar-side-label">Manajemen Booking</span>
+          <span id="badgePesananBaru" class="ar-nav-badge ar-hidden">0</span>
+        </button>
+        <button type="button" class="ar-side-item" data-tab="kalender" onclick="switchAdminTab('kalender')">
+          <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
+          <span class="ar-side-label">Kalender Armada</span>
+        </button>
+        <button type="button" class="ar-side-item" data-tab="sopir" onclick="switchAdminTab('sopir')">
+          <span class="material-symbols-rounded" aria-hidden="true">badge</span>
+          <span class="ar-side-label">Data Sopir</span>
+        </button>
+        <button type="button" class="ar-side-item" data-tab="pelanggan" onclick="switchAdminTab('pelanggan')">
+          <span class="material-symbols-rounded" aria-hidden="true">groups</span>
+          <span class="ar-side-label">Database Pelanggan</span>
+        </button>
+        <button type="button" class="ar-side-item" data-tab="laporan" onclick="switchAdminTab('laporan')">
+          <span class="material-symbols-rounded" aria-hidden="true">payments</span>
+          <span class="ar-side-label">Laporan Keuangan</span>
+        </button>
+        <button type="button" class="ar-side-item" data-tab="pengaturan" onclick="switchAdminTab('pengaturan')">
+          <span class="material-symbols-rounded" aria-hidden="true">tune</span>
+          <span class="ar-side-label">Pengaturan &amp; QR</span>
+        </button>
+      </nav>
+
+      <div class="ar-sidebar-foot">
+        <button type="button" class="ar-side-item" onclick="openModal('modalGantiPassword')">
+          <span class="material-symbols-rounded" aria-hidden="true">lock_reset</span>
+          <span class="ar-side-label">Ganti Password</span>
+        </button>
+        <button type="button" class="ar-side-item" onclick="showPublicFromAdmin()">
+          <span class="material-symbols-rounded" aria-hidden="true">public</span>
+          <span class="ar-side-label">Halaman Publik</span>
+        </button>
+        <button type="button" class="ar-side-item" onclick="handleLogout()">
+          <span class="material-symbols-rounded" aria-hidden="true">logout</span>
+          <span class="ar-side-label">Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="ar-admin-main">
+      <header class="ar-admin-topbar">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <button type="button" class="ar-btn ar-btn-outline ar-btn-icon" onclick="toggleAdminSidebar()" aria-label="Buka menu navigasi">
+            <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+          </button>
+          <h2 id="adminPageTitle" class="ar-card-title" style="font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Dashboard Utama</h2>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+          <!-- Toggle Mode Terang / Gelap -->
+          <button type="button" class="ar-btn ar-btn-outline ar-btn-icon" onclick="toggleAppTheme()" aria-label="Ganti Mode Terang atau Gelap" title="Ganti Mode Terang / Gelap">
+            <span id="adminThemeIcon" class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+          </button>
+          <!-- IKON KUNCI KHUSUS OWNER: POP-UP GANTI BACKEND /exec / ID DEPLOYMENT -->
+          <button type="button" class="ar-key-btn" onclick="openOwnerBackendModal()" aria-label="Pengaturan Koneksi Backend Khusus Owner" title="Koneksi Backend (Khusus Owner)">
+            <span class="material-symbols-rounded" aria-hidden="true">key</span>
+          </button>
+          <span id="adminUserLabel" class="ar-badge ar-badge-dark">Owner</span>
+        </div>
+      </header>
+
+      <main class="ar-admin-content">
+
+        <!-- TAB 1: DASHBOARD UTAMA -->
+        <section id="tabDashboard" class="ar-admin-tab">
+          <div class="ar-kpi-grid">
+            <div class="ar-kpi-card">
+              <div class="ar-kpi-label">Omzet Bulan Ini</div>
+              <div id="kpiPendapatan" class="ar-kpi-val">Rp 0</div>
+            </div>
+            <div class="ar-kpi-card">
+              <div class="ar-kpi-label">Mobil Keluar</div>
+              <div id="kpiKeluar" class="ar-kpi-val">0</div>
+            </div>
+            <div class="ar-kpi-card">
+              <div class="ar-kpi-label">Mobil Ready</div>
+              <div id="kpiReady" class="ar-kpi-val" style="color:var(--st-success);">0</div>
+            </div>
+            <div class="ar-kpi-card">
+              <div class="ar-kpi-label">Pesanan Baru</div>
+              <div id="kpiPesananBaru" class="ar-kpi-val" style="color:var(--st-warning);">0</div>
+            </div>
+            <div class="ar-kpi-card">
+              <div class="ar-kpi-label">Kembali Hari Ini</div>
+              <div id="kpiKembali" class="ar-kpi-val" style="color:var(--st-danger);">0</div>
+            </div>
+          </div>
+
+          <div class="ar-reminder-box">
+            <div class="ar-card-head" style="margin-bottom:10px;">
+              <div>
+                <h3 class="ar-card-title">Pengingat Jadwal Kembali Hari Ini &amp; Lewat Jadwal</h3>
+                <small id="pengingatUpdatedLabel" style="color:var(--text-muted);">Diperbarui otomatis setiap pukul 06:00 WIB</small>
+              </div>
+              <button type="button" class="ar-btn ar-btn-dark ar-btn-sm" onclick="refreshPengingatHarian()">
+                <span class="material-symbols-rounded" aria-hidden="true">refresh</span>
+                <span>Perbarui Pengingat</span>
+              </button>
+            </div>
+            <div id="dashboardKembaliList"></div>
+          </div>
+
+          <div class="ar-card">
+            <div class="ar-card-head">
+              <h3 class="ar-card-title">Booking Terbaru</h3>
+              <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="switchAdminTab('booking')">Lihat Semua</button>
+            </div>
+            <div class="ar-table-wrap">
+              <table class="ar-table">
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Pelanggan</th>
+                    <th>Armada</th>
+                    <th>Jadwal</th>
+                    <th>Total &amp; Bayar</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardRecentBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: MANAJEMEN ARMADA -->
+        <section id="tabArmada" class="ar-admin-tab ar-hidden">
+          <div class="ar-card">
+            <div class="ar-card-head">
+              <h3 class="ar-card-title">Daftar Unit Armada</h3>
+              <button type="button" class="ar-btn ar-btn-primary ar-btn-sm" onclick="openFormArmada()">
+                <span class="material-symbols-rounded" aria-hidden="true">add</span>
+                <span>Tambah Armada</span>
+              </button>
+            </div>
+            <div class="ar-toolbar">
+              <input id="admArmadaSearch" type="text" class="ar-input" placeholder="Cari nama, merek, plat...">
+              <select id="admArmadaStatus" class="ar-select">
+                <option value="semua">Semua Status</option>
+                <option value="Tersedia">Tersedia</option>
+                <option value="Sedang Disewa">Sedang Disewa</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+              <button type="button" class="ar-btn ar-btn-dark ar-btn-sm" onclick="loadAdminArmada(true)">Filter</button>
+            </div>
+            <div class="ar-table-wrap">
+              <table class="ar-table">
+                <thead>
+                  <tr>
+                    <th>Unit</th>
+                    <th>Plat &amp; Tahun</th>
+                    <th>Spesifikasi</th>
+                    <th>Harga/Hari</th>
+                    <th>Ubah Status Cepat</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admArmadaBody"></tbody>
+              </table>
+            </div>
+            <div id="admArmadaMoreWrap" class="ar-hidden" style="text-align:center; margin-top:14px;">
+              <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="loadAdminArmada(false)">Muat Lebih Banyak</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: MANAJEMEN BOOKING & VALIDASI -->
+        <section id="tabBooking" class="ar-admin-tab ar-hidden">
+          <div class="ar-card">
+            <div class="ar-card-head">
+              <h3 class="ar-card-title">Manajemen Booking &amp; Validasi Pesanan</h3>
+            </div>
+            <div class="ar-toolbar">
+              <input id="admBookingSearch" type="text" class="ar-input" placeholder="Cari kode, nama, HP, plat...">
+              <select id="admBookingStatus" class="ar-select">
+                <option value="semua">Semua Status Order</option>
+                <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
+                <option value="Dikonfirmasi">Dikonfirmasi</option>
+                <option value="Sedang Berjalan">Sedang Berjalan</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Ditolak">Ditolak</option>
+              </select>
+              <select id="admBookingBayar" class="ar-select">
+                <option value="semua">Semua Status Bayar</option>
+                <option value="Belum Bayar">Belum Bayar</option>
+                <option value="DP">DP</option>
+                <option value="Lunas">Lunas</option>
+              </select>
+              <button type="button" class="ar-btn ar-btn-dark ar-btn-sm" onclick="loadAdminBookings(true)">Filter</button>
+            </div>
+            <div class="ar-table-wrap">
+              <table class="ar-table">
+                <thead>
+                  <tr>
+                    <th>Kode &amp; Tanggal</th>
+                    <th>Pelanggan</th>
+                    <th>Unit &amp; Jadwal</th>
+                    <th>Layanan &amp; Sopir</th>
+                    <th>Total &amp; Sisa Bayar</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admBookingBody"></tbody>
+              </table>
+            </div>
+            <div id="admBookingMoreWrap" class="ar-hidden" style="text-align:center; margin-top:14px;">
+              <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="loadAdminBookings(false)">Muat Lebih Banyak</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: KALENDER KETERSEDIAAN ARMADA -->
+        <section id="tabKalender" class="ar-admin-tab ar-hidden">
+          <div class="ar-card">
+            <div class="ar-card-head">
+              <h3 class="ar-card-title">Kalender Ketersediaan Armada</h3>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <span class="ar-badge ar-badge-success">Tersedia</span>
+                <span class="ar-badge ar-badge-warning">Menunggu</span>
+                <span class="ar-badge ar-badge-danger">Dikonfirmasi / Berjalan</span>
+              </div>
+            </div>
+            <div class="ar-toolbar">
+              <select id="calMode" class="ar-select">
+                <option value="minggu">Tampilan 7 Hari (Mingguan)</option>
+                <option value="bulan">Tampilan 30 Hari (Bulanan)</option>
+              </select>
+              <input id="calStartDate" type="date" class="ar-input">
+              <button type="button" class="ar-btn ar-btn-dark ar-btn-sm" onclick="loadAdminKalender()">Tampilkan</button>
+            </div>
+            <div id="kalenderContainer" class="ar-cal-wrap"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: DATA SOPIR -->
+        <section id="tabSopir" class="ar-admin-tab ar-hidden">
+          <div class="ar-reminder-box" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div style="font-size:13px;">
+              <strong>Cara Mengatur Jadwal Tugas Sopir:</strong> Buka menu <strong>Manajemen Booking</strong>, klik <strong>Validasi</strong> pada pesanan, lalu pilih sopir dan klik <strong>Simpan</strong> / <strong>Terima</strong>. Jadwal otomatis tampil di Portal Sopir.
+            </div>
+            <button type="button" class="ar-btn ar-btn-dark ar-btn-sm" onclick="switchAdminTab('booking')">
+              <span class="material-symbols-rounded" aria-hidden="true">assignment</span>
+              <span>Atur Jadwal di Booking</span>
+            </button>
+          </div>
+
+          <div class="ar-card">
+            <div class="ar-card-head">
+              <h3 class="ar-card-title">Manajemen Data Sopir</h3>
+              <button type="button" class="ar-btn ar-btn-primary ar-btn-sm" onclick="openFormSopir()">
+                <span class="material-symbols-rounded" aria-hidden="true">person_add</span>
+                <span>Tambah Sopir</span>
+              </button>
+            </div>
+            <div class="ar-toolbar">
+              <input id="admSopirSearch" type="text" class="ar-input" placeholder="Cari nama, HP, username...">
+              <button type="button" class="ar-btn ar-btn-dark ar-btn-sm" onclick="loadAdminSopir(false)">Cari</button>
+            </div>
+            <div class="ar-table-wrap">
+              <table class="ar-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nama Sopir</th>
+                    <th>No WhatsApp</th>
+                    <th>Username Portal</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admSopirBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: DATABASE PELANGGAN -->
+        <section id="tabPelanggan" class="ar-admin-tab ar-hidden">
+          <div class="ar-card">
+            <div class="ar-card-head">
+              <h3 class="ar-card-title">Database &amp; Riwayat Pelanggan</h3>
+            </div>
+            <div class="ar-toolbar">
+              <input id="admPelangganSearch" type="text" class="ar-input" placeholder="Cari nama, No HP, No Identitas...">
+              <select id="admPelangganTag" class="ar-select">
+                <option value="semua">Semua Kategori</option>
+                <option value="Reguler">Reguler</option>
+                <option value="Langganan">Langganan</option>
+                <option value="Blacklist">Blacklist</option>
+              </select>
+              <button type="button" class="ar-btn ar-btn-dark ar-btn-sm" onclick="loadAdminPelanggan(true)">Filter</button>
+            </div>
+            <div class="ar-table-wrap">
+              <table class="ar-table">
+                <thead>
+                  <tr>
+                    <th>Pelanggan</th>
+                    <th>No HP &amp; Identitas</th>
+                    <th>Total Sewa</th>
+                    <th>Tag Status</th>
+                    <th>Catatan</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admPelangganBody"></tbody>
+              </table>
+            </div>
+            <div id="admPelangganMoreWrap" class="ar-hidden" style="text-align:center; margin-top:14px;">
+              <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="loadAdminPelanggan(false)">Muat Lebih Banyak</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: LAPORAN KEUANGAN -->
+        <section id="tabLaporan" class="ar-admin-tab ar-hidden">
+          <div class="ar-card">
+            <div class="ar-card-head">
+              <h3 class="ar-card-title">Laporan Keuangan</h3>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="handleExportCSV()">
+                  <span class="material-symbols-rounded" aria-hidden="true">download</span>
+                  <span>Unduh CSV (Excel)</span>
+                </button>
+                <button type="button" class="ar-btn ar-btn-primary ar-btn-sm" onclick="handleExportPDF()">
+                  <span class="material-symbols-rounded" aria-hidden="true">picture_as_pdf</span>
+                  <span>Ekspor PDF (Drive)</span>
+                </button>
+              </div>
+            </div>
+            <div class="ar-toolbar">
+              <select id="lapPeriode" class="ar-select" onchange="toggleLaporanDateInput()">
+                <option value="bulanan">Rekap Bulanan</option>
+                <option value="mingguan">Rekap Mingguan (7 Hari)</option>
+                <option value="harian">Rekap Harian</option>
+              </select>
+              <input id="lapBulan" type="month" class="ar-input">
+              <input id="lapTanggal" type="date" class="ar-input ar-hidden">
+              <button type="button" class="ar-btn ar-btn-dark ar-btn-sm" onclick="loadAdminLaporan()">Tampilkan</button>
+            </div>
+
+            <div class="ar-kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));">
+              <div class="ar-kpi-card">
+                <div class="ar-kpi-label">Total Omzet Bersih</div>
+                <div id="lapTotalPendapatan" class="ar-kpi-val">Rp 0</div>
+              </div>
+              <div class="ar-kpi-card">
+                <div class="ar-kpi-label">Sudah Diterima (Lunas/DP)</div>
+                <div id="lapTotalDiterima" class="ar-kpi-val" style="color:var(--st-success);">Rp 0</div>
+              </div>
+              <div class="ar-kpi-card">
+                <div class="ar-kpi-label">Sisa Tagihan (Piutang)</div>
+                <div id="lapTotalPiutang" class="ar-kpi-val" style="color:var(--st-danger);">Rp 0</div>
+              </div>
+              <div class="ar-kpi-card">
+                <div class="ar-kpi-label">Jumlah Transaksi</div>
+                <div id="lapJumlahTransaksi" class="ar-kpi-val">0</div>
+              </div>
+            </div>
+
+            <div class="ar-table-wrap">
+              <table class="ar-table">
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Pelanggan</th>
+                    <th>Armada</th>
+                    <th>Jadwal</th>
+                    <th>Status Bayar</th>
+                    <th>Total</th>
+                    <th>Sisa</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="admLaporanBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 8: PENGATURAN WHITE-LABEL & KARTU QR CODE PENYEWA -->
+        <section id="tabPengaturan" class="ar-admin-tab ar-hidden">
+          <!-- KARTU QR CODE KATALOG PENYEWA (SCAN LANGSUNG MASUK KATALOG TANPA ONBOARDING) -->
+          <div class="ar-card">
+            <div class="ar-card-head">
+              <div>
+                <h3 class="ar-card-title">Kartu QR Code Katalog Penyewa</h3>
+                <small style="color:var(--text-muted);">Bagikan gambar QR ini ke pelanggan atau cetak di garasi. Saat di-scan, penyewa langsung masuk katalog tanpa lewat layar onboarding.</small>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="renderRentalQrCard()">
+                  <span class="material-symbols-rounded" aria-hidden="true">refresh</span>
+                  <span>Perbarui QR</span>
+                </button>
+                <button type="button" class="ar-btn ar-btn-primary ar-btn-sm" onclick="downloadRentalQrPng()">
+                  <span class="material-symbols-rounded" aria-hidden="true">download</span>
+                  <span>Unduh Gambar QR (PNG)</span>
+                </button>
+              </div>
+            </div>
+            <div class="ar-qr-card-box">
+              <canvas id="qrCardCanvas" class="ar-qr-canvas" width="600" height="780"></canvas>
+              <small style="color:var(--text-muted);">Penyewa cukup scan gambar ini — tidak perlu menerima link teks.</small>
+            </div>
+          </div>
+
+          <!-- FORM PENGATURAN IDENTITAS WHITE-LABEL -->
+          <form id="formPengaturan" class="ar-card" onsubmit="event.preventDefault(); handleSavePengaturan();">
+            <div class="ar-card-head">
+              <h3 class="ar-card-title">Identitas Rental, Tema &amp; Operasional</h3>
+              <button id="btnSimpanPengaturan" type="submit" class="ar-btn ar-btn-primary ar-btn-sm">
+                <span class="material-symbols-rounded" aria-hidden="true">save</span>
+                <span>Simpan Pengaturan</span>
+              </button>
+            </div>
+
+            <div class="ar-form-grid-2">
+              <div class="ar-field">
+                <label class="ar-label" for="setNamaRental">Nama Rental Mobil *</label>
+                <input id="setNamaRental" type="text" class="ar-input" placeholder="Contoh: Berkah Trans Rental" required>
+              </div>
+              <div class="ar-field">
+                <label class="ar-label" for="setTagline">Tagline Singkat</label>
+                <input id="setTagline" type="text" class="ar-input" placeholder="Sewa Mobil Nyaman, Aman & Terpercaya">
+              </div>
+              <div class="ar-field">
+                <label class="ar-label" for="setPromoBanner">Teks Badge Promo Hero</label>
+                <input id="setPromoBanner" type="text" class="ar-input">
+              </div>
+              <div class="ar-field">
+                <label class="ar-label" for="setWaAdmin">Nomor WhatsApp Admin Rental (62xxxx) *</label>
+                <input id="setWaAdmin" type="tel" class="ar-input ar-mono" required>
+              </div>
+              <div class="ar-field">
+                <label class="ar-label" for="setBiayaAntar">Biaya Antar / Jemput Unit (Rp)</label>
+                <input id="setBiayaAntar" type="number" min="0" class="ar-input ar-mono" required>
+              </div>
+              <div class="ar-field">
+                <label class="ar-label" for="setTarifSopir">Tarif Jasa Sopir Harian (Rp / Hari)</label>
+                <input id="setTarifSopir" type="number" min="0" class="ar-input ar-mono" required>
+              </div>
+              <div class="ar-field">
+                <label class="ar-label" for="setTheme">Mode Tampilan Default</label>
+                <select id="setTheme" class="ar-select">
+                  <option value="light">Mode Terang (Light)</option>
+                  <option value="dark">Mode Gelap (Dark)</option>
+                </select>
+              </div>
+              <div class="ar-field">
+                <label class="ar-label" for="setAccentColor">Warna Aksen Brand (Auto-Kontras)</label>
+                <div class="ar-color-row">
+                  <input id="setAccentColor" type="color" class="ar-color-picker" value="#0D9488" oninput="syncColorHexInput(this.value)">
+                  <input id="setAccentHex" type="text" class="ar-input ar-mono" value="#0D9488" maxlength="7" oninput="syncColorPickerInput(this.value)">
+                </div>
+              </div>
+            </div>
+
+            <div class="ar-field" style="margin-top:12px;">
+              <label class="ar-label" for="setHeroSubjudul">Subjudul Hero Beranda</label>
+              <input id="setHeroSubjudul" type="text" class="ar-input">
+            </div>
+
+            <div class="ar-field" style="margin-top:12px;">
+              <label class="ar-label" for="setPengumuman">Running Text Pengumuman Atas (Kosongkan untuk menyembunyikan)</label>
+              <input id="setPengumuman" type="text" class="ar-input" placeholder="Contoh: Promo akhir pekan diskon 10% untuk sewa minimal 3 hari!">
+            </div>
+
+            <div class="ar-form-grid-2" style="margin-top:12px;">
+              <div class="ar-field">
+                <label class="ar-label" for="setNamaGarasi">Nama Garasi / Kantor</label>
+                <input id="setNamaGarasi" type="text" class="ar-input">
+              </div>
+              <div class="ar-field">
+                <label class="ar-label" for="setLokasiKoordinat">Koordinat / Link Google Maps Garasi</label>
+                <input id="setLokasiKoordinat" type="text" class="ar-input ar-mono" placeholder="-7.4539179, 112.6833862 atau tempel link Maps">
+              </div>
+            </div>
+
+            <div class="ar-field" style="margin-top:12px;">
+              <label class="ar-label" for="setAlamatGarasi">Alamat Lengkap Garasi</label>
+              <input id="setAlamatGarasi" type="text" class="ar-input">
+            </div>
+
+            <div class="ar-field" style="margin-top:12px;">
+              <label class="ar-label" for="setRekening">Info Rekening Bank / QRIS</label>
+              <textarea id="setRekening" class="ar-textarea"></textarea>
+            </div>
+
+            <div class="ar-field" style="margin-top:12px;">
+              <label class="ar-label" for="setSyarat">Syarat &amp; Ketentuan Sewa</label>
+              <textarea id="setSyarat" class="ar-textarea"></textarea>
+            </div>
+
+            <div class="ar-form-grid-2" style="margin-top:12px;">
+              <div class="ar-field">
+                <label class="ar-label" for="setLogoUrl">URL Logo (Opsional / Link Google Drive)</label>
+                <input id="setLogoUrl" type="text" class="ar-input" placeholder="Tempel link share Google Drive atau upload file di samping">
+              </div>
+              <div class="ar-field">
+                <label class="ar-label" for="setWaSupport">Nomor WA Support / Bantuan (Footer)</label>
+                <input id="setWaSupport" type="text" class="ar-input ar-mono" placeholder="0851-1314-8357">
+              </div>
+            </div>
+
+            <div class="ar-field" style="margin-top:12px;">
+              <label class="ar-label">Upload Logo Rental (Kompres otomatis &amp; sinkron Favicon HP/Laptop)</label>
+              <div class="ar-upload-box">
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                  <img id="setLogoPreview" class="ar-upload-preview ar-hidden" style="width:72px; height:72px;" alt="Preview Logo" referrerpolicy="no-referrer" loading="lazy">
+                  <input id="setLogoFile" type="file" accept="image/*" onchange="handlePreviewCompressFile(this, 'setLogoPreview', 'logo', 400)">
+                  <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="resetLogoSetting()">Reset Logo Default</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       3. PORTAL LOGIN SOPIR
+       ======================================================================== -->
+  <div id="sopirView" class="ar-hidden" style="min-height:100vh;">
+    <header class="ar-navbar">
+      <div class="ar-container ar-navbar-inner">
+        <div class="ar-brand">
+          <span class="ar-brand-logo">
+            <span class="material-symbols-rounded" aria-hidden="true">badge</span>
+          </span>
+          <div class="ar-brand-text">
+            <strong id="sopirPortalBrand">Portal Sopir</strong>
+            <span id="sopirNamaHeader">Memuat profil...</span>
+          </div>
+        </div>
+        <div class="ar-nav-actions">
+          <button type="button" class="ar-icon-glass-btn" onclick="toggleAppTheme()" aria-label="Ganti Mode Terang atau Gelap">
+            <span id="sopirThemeIcon" class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+          </button>
+          <button type="button" class="ar-btn ar-btn-outline-dark ar-btn-sm" onclick="openModal('modalGantiPassword')">Ganti Password</button>
+          <button type="button" class="ar-btn ar-btn-danger ar-btn-sm" onclick="handleLogout()">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="ar-container ar-section">
+      <div class="ar-section-head">
+        <div>
+          <h2 class="ar-section-title">JADWAL TUGAS SAYA</h2>
+          <p class="ar-section-sub">Perbarui status perjalanan saat mulai menjemput dan setelah unit kembali.</p>
+        </div>
+        <button type="button" class="ar-btn ar-btn-dark ar-btn-sm" onclick="loadTugasSopir()">
+          <span class="material-symbols-rounded" aria-hidden="true">refresh</span>
+          <span>Muat Ulang</span>
+        </button>
+      </div>
+      <div id="sopirTaskList" class="ar-fleet-grid"></div>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 1: DETAIL ARMADA & FORMULIR BOOKING INSTAN
+       ======================================================================== -->
+  <div id="modalDetailBooking" class="ar-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detModalTitle">
+    <div class="ar-modal ar-modal-lg">
+      <div class="ar-modal-head">
+        <h3 id="detModalTitle" class="ar-modal-title">Detail Armada &amp; Booking Instan</h3>
+        <button type="button" class="ar-btn ar-btn-outline ar-btn-icon" onclick="closeModal('modalDetailBooking')" aria-label="Tutup modal">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="ar-modal-body">
+        <div class="ar-form-grid-2" style="align-items:start;">
+          <div>
+            <div class="ar-car-media" style="border-radius:var(--radius-md);">
+              <img id="detFotoUtama" class="ar-hidden" alt="Foto Unit Armada" referrerpolicy="no-referrer" loading="lazy">
+              <div id="detFotoPlaceholder" class="ar-car-placeholder">
+                <span class="material-symbols-rounded" aria-hidden="true">directions_car</span>
+                <span>Foto Unit Armada</span>
+              </div>
+            </div>
+            <div id="detGaleriStrip" class="ar-gallery-strip" style="margin-top:8px;"></div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <h4 id="detNamaMobil" class="ar-car-title" style="font-size:20px;">-</h4>
+              <span id="detStatusBadge" class="ar-badge ar-badge-success">Tersedia</span>
+            </div>
+            <div id="detHargaLabel" class="ar-price">Rp 0 <small>/ hari</small></div>
+            <div id="detMetaChips" class="ar-car-meta"></div>
+            <p id="detSpesifikasi" style="margin:4px 0 0; font-size:13px; color:var(--text-muted);"></p>
+            <div style="background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:10px; font-size:12px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <strong>Info Rekening / QRIS:</strong>
+                <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" style="padding:4px 10px; font-size:11px;" onclick="salinRekeningBooking()">
+                  <span class="material-symbols-rounded" style="font-size:14px;" aria-hidden="true">content_copy</span>
+                  <span>Salin</span>
+                </button>
+              </div>
+              <div id="bkRekeningInfo" style="white-space:pre-line; color:var(--text-muted); margin-top:6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <form id="formBookingInstan" onsubmit="event.preventDefault(); handleSubmitBooking();" style="display:flex; flex-direction:column; gap:12px; border-top:1px solid var(--border-color); padding-top:14px;">
+          <input id="bkIdMobil" type="hidden">
+
+          <div class="ar-form-grid-2">
+            <div class="ar-field">
+              <label class="ar-label" for="bkTglMulai">Tanggal Mulai Sewa *</label>
+              <input id="bkTglMulai" type="date" class="ar-input" required onchange="hitungEstimasiBooking()">
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="bkTglSelesai">Tanggal Selesai Sewa *</label>
+              <input id="bkTglSelesai" type="date" class="ar-input" required onchange="hitungEstimasiBooking()">
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="bkLayanan">Pilihan Layanan *</label>
+              <select id="bkLayanan" class="ar-select" onchange="hitungEstimasiBooking()">
+                <option value="Lepas Kunci">Lepas Kunci</option>
+                <option value="Dengan Sopir">Dengan Sopir</option>
+              </select>
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="bkMetodeBayar">Metode Pembayaran *</label>
+              <select id="bkMetodeBayar" class="ar-select">
+                <option value="Transfer">Transfer Bank</option>
+                <option value="QRIS">QRIS</option>
+                <option value="DP">DP (Uang Muka)</option>
+              </select>
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="bkNama">Nama Lengkap Penyewa *</label>
+              <input id="bkNama" type="text" class="ar-input" placeholder="Masukkan nama lengkap" required>
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="bkNoHp">Nomor WhatsApp Aktif *</label>
+              <input id="bkNoHp" type="tel" class="ar-input ar-mono" placeholder="0812xxxxxxxx" required>
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="bkNik">No. Identitas / KTP (16 Digit) *</label>
+              <input id="bkNik" type="text" inputmode="numeric" maxlength="16" class="ar-input ar-mono" placeholder="16 digit nomor identitas" required>
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="bkAlamat">Alamat Antar / Jemput *</label>
+              <input id="bkAlamat" type="text" class="ar-input" placeholder="Alamat lengkap atau ambil di garasi" required>
+            </div>
+          </div>
+
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+            <input id="bkPakaiAntar" type="checkbox" checked onchange="hitungEstimasiBooking()">
+            <span>Gunakan layanan antar-jemput unit ke alamat di atas</span>
+          </label>
+
+          <div class="ar-field">
+            <label class="ar-label" for="bkCatatan">Catatan Tambahan (Opsional)</label>
+            <input id="bkCatatan" type="text" class="ar-input" placeholder="Contoh: Jam jemput 08.00 WIB, rute dalam kota">
+          </div>
+
+          <div class="ar-form-grid-2">
+            <div class="ar-upload-box">
+              <label class="ar-label" for="bkFileKtp">Unggah Dokumen Identitas (KTP)</label>
+              <input id="bkFileKtp" type="file" accept="image/*" onchange="handlePreviewCompressFile(this, 'bkPreviewKtp', 'bk_ktp', 800)">
+              <img id="bkPreviewKtp" class="ar-upload-preview ar-hidden" alt="Preview Dokumen Identitas" referrerpolicy="no-referrer" loading="lazy">
+            </div>
+            <div class="ar-upload-box">
+              <label class="ar-label" for="bkFileSim">Unggah Dokumen SIM A (Opsional jika Dengan Sopir)</label>
+              <input id="bkFileSim" type="file" accept="image/*" onchange="handlePreviewCompressFile(this, 'bkPreviewSim', 'bk_sim', 800)">
+              <img id="bkPreviewSim" class="ar-upload-preview ar-hidden" alt="Preview Dokumen SIM" referrerpolicy="no-referrer" loading="lazy">
+            </div>
+          </div>
+
+          <div class="ar-upload-box">
+            <label class="ar-label" for="bkFileBukti">Unggah Bukti Pembayaran / DP (Transfer / QRIS)</label>
+            <input id="bkFileBukti" type="file" accept="image/*" onchange="handlePreviewCompressFile(this, 'bkPreviewBukti', 'bk_bukti', 800)">
+            <img id="bkPreviewBukti" class="ar-upload-preview ar-hidden" alt="Preview Bukti Bayar" referrerpolicy="no-referrer" loading="lazy">
+          </div>
+
+          <div class="ar-calc-box">
+            <div class="ar-calc-row">
+              <span id="calcSewaLabel">Sewa Unit (1 hari)</span>
+              <strong id="calcSewa" class="ar-mono">Rp 0</strong>
+            </div>
+            <div class="ar-calc-row">
+              <span id="calcSopirLabel">Jasa Sopir</span>
+              <strong id="calcSopir" class="ar-mono">Rp 0</strong>
+            </div>
+            <div class="ar-calc-row">
+              <span>Biaya Antar / Jemput</span>
+              <strong id="calcAntar" class="ar-mono">Rp 0</strong>
+            </div>
+            <div class="ar-calc-total">
+              <span>Estimasi Total Biaya</span>
+              <span id="calcTotal" class="ar-mono">Rp 0</span>
+            </div>
+          </div>
+
+          <div class="ar-modal-foot" style="padding:12px 0 0; background:transparent; border-top:none;">
+            <button type="button" class="ar-btn ar-btn-outline" onclick="closeModal('modalDetailBooking')">Batal</button>
+            <button id="btnSubmitBooking" type="submit" class="ar-btn ar-btn-primary">
+              <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
+              <span>Pesan Sekarang</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: SUKSES BOOKING
+       ======================================================================== -->
+  <div id="modalBookingSukses" class="ar-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="suksesTitle">
+    <div class="ar-modal">
+      <div class="ar-modal-head">
+        <h3 id="suksesTitle" class="ar-modal-title">Booking Berhasil Dikirim</h3>
+        <button type="button" class="ar-btn ar-btn-outline ar-btn-icon" onclick="closeModal('modalBookingSukses')" aria-label="Tutup">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="ar-modal-body" style="text-align:center;">
+        <span class="material-symbols-rounded" style="font-size:48px; color:var(--st-success); margin:0 auto;" aria-hidden="true">verified</span>
+        <p style="margin:0; color:var(--text-muted);">Simpan Kode Booking di bawah ini untuk memantau status pesanan &amp; mengunduh Invoice PDF.</p>
+        <div id="suksesKodeBooking" class="ar-mono" style="font-size:22px; font-weight:800; background:var(--bg-surface-alt); border:1px dashed var(--brand-accent); padding:12px; border-radius:var(--radius-md);">-</div>
+        <div id="suksesRingkasan" style="text-align:left; font-size:13px; background:var(--bg-surface-alt); padding:12px; border-radius:var(--radius-md);"></div>
+      </div>
+      <div class="ar-modal-foot" style="justify-content:center;">
+        <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="salinKodeBookingSukses()">Salin Kode</button>
+        <button type="button" class="ar-btn ar-btn-dark ar-btn-sm" onclick="lacakDariSukses()">Cek Status</button>
+        <a id="suksesWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="ar-btn ar-btn-success ar-btn-sm">
+          <span class="material-symbols-rounded" aria-hidden="true">chat</span>
+          <span>Konfirmasi ke WA Admin</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: LOGIN ADMIN / OWNER & SOPIR (DENGAN IKON MATA)
+       ======================================================================== -->
+  <div id="modalLogin" class="ar-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="ar-modal" style="max-width:420px;">
+      <div class="ar-modal-head">
+        <h3 id="loginTitle" class="ar-modal-title">Login Admin &amp; Sopir</h3>
+        <button type="button" class="ar-btn ar-btn-outline ar-btn-icon" onclick="closeModal('modalLogin')" aria-label="Tutup">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form id="formLogin" onsubmit="event.preventDefault(); handleLogin();">
+        <div class="ar-modal-body">
+          <div class="ar-field">
+            <label class="ar-label" for="loginUsername">Username</label>
+            <input id="loginUsername" type="text" class="ar-input" placeholder="Masukkan username admin / sopir" autocomplete="username" required>
+          </div>
+          <div class="ar-field">
+            <label class="ar-label" for="loginPassword">Password</label>
+            <div class="ar-pass-wrap">
+              <input id="loginPassword" type="password" class="ar-input" placeholder="Masukkan password" autocomplete="current-password" required>
+              <button type="button" class="ar-pass-toggle" onclick="togglePasswordVis('loginPassword', this)" aria-label="Tampilkan atau sembunyikan password">
+                <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="ar-modal-foot">
+          <button type="button" class="ar-btn ar-btn-outline" onclick="closeModal('modalLogin')">Batal</button>
+          <button id="btnSubmitLogin" type="submit" class="ar-btn ar-btn-primary">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 4: GANTI PASSWORD (IKON MATA DI SEMUA KOLOM)
+       ======================================================================== -->
+  <div id="modalGantiPassword" class="ar-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gpTitle">
+    <div class="ar-modal" style="max-width:440px;">
+      <div class="ar-modal-head">
+        <h3 id="gpTitle" class="ar-modal-title">Ganti Password</h3>
+        <button type="button" class="ar-btn ar-btn-outline ar-btn-icon" onclick="closeModal('modalGantiPassword')" aria-label="Tutup">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form id="formGantiPassword" onsubmit="event.preventDefault(); handleGantiPassword();">
+        <div class="ar-modal-body">
+          <div class="ar-field">
+            <label class="ar-label" for="gpPassLama">Password Lama</label>
+            <div class="ar-pass-wrap">
+              <input id="gpPassLama" type="password" class="ar-input" required>
+              <button type="button" class="ar-pass-toggle" onclick="togglePasswordVis('gpPassLama', this)" aria-label="Tampilkan atau sembunyikan password lama">
+                <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+          <div class="ar-field">
+            <label class="ar-label" for="gpPassBaru">Password Baru (Minimal 6 Karakter)</label>
+            <div class="ar-pass-wrap">
+              <input id="gpPassBaru" type="password" minlength="6" class="ar-input" required>
+              <button type="button" class="ar-pass-toggle" onclick="togglePasswordVis('gpPassBaru', this)" aria-label="Tampilkan atau sembunyikan password baru">
+                <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+          <div class="ar-field">
+            <label class="ar-label" for="gpPassKonfirm">Konfirmasi Password Baru</label>
+            <div class="ar-pass-wrap">
+              <input id="gpPassKonfirm" type="password" minlength="6" class="ar-input" required>
+              <button type="button" class="ar-pass-toggle" onclick="togglePasswordVis('gpPassKonfirm', this)" aria-label="Tampilkan atau sembunyikan konfirmasi password">
+                <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="ar-modal-foot">
+          <button type="button" class="ar-btn ar-btn-outline" onclick="closeModal('modalGantiPassword')">Batal</button>
+          <button id="btnSubmitGantiPass" type="submit" class="ar-btn ar-btn-primary">Simpan Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 5: TAMBAH / EDIT ARMADA
+       ======================================================================== -->
+  <div id="modalArmada" class="ar-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="armModalTitle">
+    <div class="ar-modal ar-modal-lg">
+      <div class="ar-modal-head">
+        <h3 id="armModalTitle" class="ar-modal-title">Tambah Unit Armada</h3>
+        <button type="button" class="ar-btn ar-btn-outline ar-btn-icon" onclick="closeModal('modalArmada')" aria-label="Tutup">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form id="formArmada" onsubmit="event.preventDefault(); handleSaveArmada();">
+        <div class="ar-modal-body">
+          <input id="armId" type="hidden">
+          <div class="ar-form-grid-2">
+            <div class="ar-field">
+              <label class="ar-label" for="armNama">Nama Unit Mobil *</label>
+              <input id="armNama" type="text" class="ar-input" placeholder="Contoh: Toyota Avanza 1.5 G CVT" required>
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="armMerek">Merek *</label>
+              <input id="armMerek" type="text" class="ar-input" placeholder="Contoh: Toyota, Honda, Mitsubishi" required>
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="armPlat">Plat Nomor *</label>
+              <input id="armPlat" type="text" class="ar-input ar-mono" placeholder="B 1234 ASX" required>
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="armTahun">Tahun *</label>
+              <input id="armTahun" type="number" min="2000" max="2035" class="ar-input ar-mono" value="2024" required>
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="armKapasitas">Kapasitas Penumpang *</label>
+              <input id="armKapasitas" type="number" min="2" max="20" class="ar-input ar-mono" value="7" required>
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="armTransmisi">Transmisi *</label>
+              <select id="armTransmisi" class="ar-select">
+                <option value="Automatic">Automatic</option>
+                <option value="Manual">Manual</option>
+              </select>
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="armKategori">Kategori *</label>
+              <input id="armKategori" type="text" class="ar-input" placeholder="MPV, City Car, SUV, Minibus" required>
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="armHarga">Harga Sewa Harian (Rp) *</label>
+              <input id="armHarga" type="number" min="0" class="ar-input ar-mono" placeholder="350000" required>
+            </div>
+            <div class="ar-field">
+              <label class="ar-label" for="armStatus">Status Unit</label>
+              <select id="armStatus" class="ar-select">
+                <option value="Tersedia">Tersedia</option>
+                <option value="Sedang Disewa">Sedang Disewa</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="ar-field">
+            <label class="ar-label" for="armSpek">Spesifikasi &amp; Fitur Singkat</label>
+            <textarea id="armSpek" class="ar-textarea" placeholder="AC Double Blower, Bluetooth Audio, Kamera Mundur..."></textarea>
+          </div>
+
+          <div class="ar-form-grid-2">
+            <div class="ar-upload-box">
+              <label class="ar-label" for="armFotoUtamaFile">Foto Utama Unit</label>
+              <input id="armFotoUtamaFile" type="file" accept="image/*" onchange="handlePreviewCompressFile(this, 'armFotoPreview', 'arm_utama', 800)">
+              <img id="armFotoPreview" class="ar-upload-preview ar-hidden" alt="Preview Foto Unit" referrerpolicy="no-referrer" loading="lazy">
+            </div>
+            <div class="ar-upload-box">
+              <label class="ar-label" for="armGaleriFiles">Tambah Foto Galeri (Maks 3 sekaligus)</label>
+              <input id="armGaleriFiles" type="file" accept="image/*" multiple onchange="handleArmadaGaleriUpload(this)">
+              <div id="armGaleriCount" style="font-size:12px; color:var(--text-muted);">Belum ada foto galeri baru dipilih.</div>
+            </div>
+          </div>
+        </div>
+        <div class="ar-modal-foot">
+          <button type="button" class="ar-btn ar-btn-outline" onclick="closeModal('modalArmada')">Batal</button>
+          <button id="btnSaveArmada" type="submit" class="ar-btn ar-btn-primary">Simpan Armada</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 6: VALIDASI BOOKING + DP / OVERTIME / DISKON / SISA BAYAR
+       ======================================================================== -->
+  <div id="modalValidasiBooking" class="ar-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="valModalTitle">
+    <div class="ar-modal ar-modal-lg">
+      <div class="ar-modal-head">
+        <h3 id="valModalTitle" class="ar-modal-title">Validasi Pesanan</h3>
+        <button type="button" class="ar-btn ar-btn-outline ar-btn-icon" onclick="closeModal('modalValidasiBooking')" aria-label="Tutup">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="ar-modal-body">
+        <input id="valKodeBooking" type="hidden">
+        <input id="valBiayaDasar" type="hidden" value="0">
+
+        <div id="valInfoDetail" style="background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:14px; font-size:13px;"></div>
+
+        <!-- Penugasan Sopir & Catatan -->
+        <div class="ar-form-grid-2">
+          <div class="ar-field">
+            <label class="ar-label" for="valIdSopir">Tugaskan Sopir (Jika Dengan Sopir)</label>
+            <select id="valIdSopir" class="ar-select">
+              <option value="">&mdash; Tanpa Sopir / Belum Ditugaskan &mdash;</option>
+            </select>
+          </div>
+          <div class="ar-field">
+            <label class="ar-label" for="valCatatan">Catatan Validasi Admin</label>
+            <input id="valCatatan" type="text" class="ar-input" placeholder="Opsional: catatan jemput atau alasan penolakan">
+          </div>
+        </div>
+
+        <!-- Rincian Pembayaran, DP, Overtime/BBM & Diskon -->
+        <div class="ar-form-grid-2">
+          <div class="ar-field">
+            <label class="ar-label" for="valStatusBayar">Status Pembayaran</label>
+            <select id="valStatusBayar" class="ar-select" onchange="hitungPreviewValidasiFinance()">
+              <option value="Belum Bayar">Belum Bayar</option>
+              <option value="DP">DP (Sebagian)</option>
+              <option value="Lunas">Lunas</option>
+            </select>
+          </div>
+          <div class="ar-field">
+            <label class="ar-label" for="valNominalDp">Nominal DP / Sudah Dibayar (Rp)</label>
+            <input id="valNominalDp" type="number" min="0" class="ar-input ar-mono" value="0" oninput="hitungPreviewValidasiFinance()">
+          </div>
+          <div class="ar-field">
+            <label class="ar-label" for="valBiayaTambahan">Biaya Tambahan / Overtime / BBM (Rp)</label>
+            <input id="valBiayaTambahan" type="number" min="0" class="ar-input ar-mono" value="0" oninput="hitungPreviewValidasiFinance()">
+          </div>
+          <div class="ar-field">
+            <label class="ar-label" for="valDiskon">Diskon Pelanggan (Rp)</label>
+            <input id="valDiskon" type="number" min="0" class="ar-input ar-mono" value="0" oninput="hitungPreviewValidasiFinance()">
+          </div>
+        </div>
+
+        <div class="ar-calc-box">
+          <div class="ar-calc-row"><span>Biaya Sewa Dasar</span><strong id="valCalcDasar" class="ar-mono">Rp 0</strong></div>
+          <div class="ar-calc-row"><span>Total Tagihan Akhir</span><strong id="valCalcTotal" class="ar-mono">Rp 0</strong></div>
+          <div class="ar-calc-total"><span>Sisa Tagihan</span><span id="valCalcSisa" class="ar-mono" style="color:var(--st-danger);">Rp 0</span></div>
+        </div>
+
+        <div>
+          <div class="ar-label" style="margin-bottom:8px;">Dokumen Penyewa &amp; Bukti Pembayaran (Klik foto untuk perbesar)</div>
+          <div id="valDocsGrid" class="ar-form-grid-3"></div>
+        </div>
+      </div>
+
+      <div class="ar-modal-foot" style="justify-content:space-between;">
+        <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="kirimWaDariValidasi()">
+          <span class="material-symbols-rounded" aria-hidden="true">chat</span>
+          <span>Kirim WA</span>
+        </button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="aksiValidasiBooking('Simpan')">Simpan Perubahan</button>
+          <button type="button" class="ar-btn ar-btn-danger ar-btn-sm" onclick="aksiValidasiBooking('Tolak')">Tolak</button>
+          <button type="button" class="ar-btn ar-btn-success ar-btn-sm" onclick="aksiValidasiBooking('Terima')">Terima</button>
+          <button type="button" class="ar-btn ar-btn-dark ar-btn-sm" onclick="aksiValidasiBooking('Berjalan')">Mulai Jalan</button>
+          <button type="button" class="ar-btn ar-btn-primary ar-btn-sm" onclick="aksiValidasiBooking('Selesai')">Tandai Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 7: TAMBAH / EDIT SOPIR (DENGAN IKON MATA)
+       ======================================================================== -->
+  <div id="modalSopir" class="ar-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sprModalTitle">
+    <div class="ar-modal" style="max-width:480px;">
+      <div class="ar-modal-head">
+        <h3 id="sprModalTitle" class="ar-modal-title">Tambah Sopir</h3>
+        <button type="button" class="ar-btn ar-btn-outline ar-btn-icon" onclick="closeModal('modalSopir')" aria-label="Tutup">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form id="formSopir" onsubmit="event.preventDefault(); handleSaveSopir();">
+        <div class="ar-modal-body">
+          <input id="sprId" type="hidden">
+          <div class="ar-field">
+            <label class="ar-label" for="sprNama">Nama Lengkap Sopir *</label>
+            <input id="sprNama" type="text" class="ar-input" required>
+          </div>
+          <div class="ar-field">
+            <label class="ar-label" for="sprNoHp">Nomor WhatsApp *</label>
+            <input id="sprNoHp" type="tel" class="ar-input ar-mono" placeholder="0812xxxxxxxx" required>
+          </div>
+          <div class="ar-field">
+            <label class="ar-label" for="sprUsername">Username Login Portal Sopir *</label>
+            <input id="sprUsername" type="text" class="ar-input" required>
+          </div>
+          <div class="ar-field">
+            <label class="ar-label" for="sprPassword">Password <small id="sprPassHint">(Wajib untuk sopir baru)</small></label>
+            <div class="ar-pass-wrap">
+              <input id="sprPassword" type="password" class="ar-input" placeholder="Minimal 6 karakter">
+              <button type="button" class="ar-pass-toggle" onclick="togglePasswordVis('sprPassword', this)" aria-label="Tampilkan atau sembunyikan password sopir">
+                <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+          <div class="ar-field">
+            <label class="ar-label" for="sprStatus">Status Sopir</label>
+            <select id="sprStatus" class="ar-select">
+              <option value="Tersedia">Tersedia</option>
+              <option value="Bertugas">Bertugas</option>
+              <option value="Off">Off / Libur</option>
+            </select>
+          </div>
+        </div>
+        <div class="ar-modal-foot">
+          <button type="button" class="ar-btn ar-btn-outline" onclick="closeModal('modalSopir')">Batal</button>
+          <button id="btnSaveSopir" type="submit" class="ar-btn ar-btn-primary">Simpan Sopir</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 8: DETAIL & RIWAYAT PELANGGAN
+       ======================================================================== -->
+  <div id="modalPelanggan" class="ar-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="plgModalTitle">
+    <div class="ar-modal ar-modal-lg">
+      <div class="ar-modal-head">
+        <h3 id="plgModalTitle" class="ar-modal-title">Detail &amp; Riwayat Pelanggan</h3>
+        <button type="button" class="ar-btn ar-btn-outline ar-btn-icon" onclick="closeModal('modalPelanggan')" aria-label="Tutup">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="ar-modal-body">
+        <input id="plgId" type="hidden">
+        <div id="plgHeaderInfo" style="font-size:13px; background:var(--bg-surface-alt); padding:12px; border-radius:var(--radius-md);"></div>
+        <div class="ar-form-grid-2">
+          <div class="ar-field">
+            <label class="ar-label" for="plgTagStatus">Tag Status Pelanggan</label>
+            <select id="plgTagStatus" class="ar-select">
+              <option value="Reguler">Reguler</option>
+              <option value="Langganan">Langganan</option>
+              <option value="Blacklist">Blacklist</option>
+            </select>
+          </div>
+          <div class="ar-field">
+            <label class="ar-label" for="plgCatatan">Catatan Pelanggan</label>
+            <input id="plgCatatan" type="text" class="ar-input" placeholder="Tambahkan catatan khusus...">
+          </div>
+        </div>
+        <div>
+          <div class="ar-label" style="margin-bottom:6px;">Riwayat Transaksi Sewa</div>
+          <div id="plgRiwayatWrap" class="ar-table-wrap"></div>
+        </div>
+      </div>
+      <div class="ar-modal-foot">
+        <button type="button" class="ar-btn ar-btn-outline" onclick="closeModal('modalPelanggan')">Tutup</button>
+        <button id="btnSavePelanggan" type="button" class="ar-btn ar-btn-primary" onclick="handleSavePelangganTag()">Simpan Perubahan Tag</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 9: POP-UP IKON KUNCI KHUSUS OWNER — GANTI BACKEND /exec / ID
+       ======================================================================== -->
+  <div id="modalOwnerBackend" class="ar-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ownerKeyTitle">
+    <div class="ar-modal" style="max-width:480px;">
+      <div class="ar-modal-head">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="material-symbols-rounded" style="color:var(--asix-orange);" aria-hidden="true">key</span>
+          <h3 id="ownerKeyTitle" class="ar-modal-title">Koneksi Backend (Khusus Owner)</h3>
+        </div>
+        <button type="button" class="ar-btn ar-btn-outline ar-btn-icon" onclick="closeModal('modalOwnerBackend')" aria-label="Tutup">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form id="formOwnerBackend" onsubmit="event.preventDefault(); handleSaveOwnerBackend();">
+        <div class="ar-modal-body">
+          <div style="font-size:12.5px; color:var(--text-muted); background:var(--bg-surface-alt); padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+            Tempel <strong>URL Web App Apps Script (/exec)</strong> atau cukup <strong>ID Deployment (AKfycb...)</strong> untuk mengganti database Google Sheets yang terhubung ke aplikasi ini.
+          </div>
+          <div class="ar-field">
+            <label class="ar-label" for="ownerBackendInput">URL /exec atau ID Deployment Aktif</label>
+            <input id="ownerBackendInput" type="text" class="ar-input ar-mono" placeholder="AKfycb... atau https://script.google.com/macros/s/.../exec" required>
+          </div>
+          <div id="ownerBackendStatus" style="font-size:12px; color:var(--text-muted);"></div>
+        </div>
+        <div class="ar-modal-foot" style="justify-content:space-between;">
+          <button type="button" class="ar-btn ar-btn-danger ar-btn-sm" onclick="confirmResetBackendToOnboarding()">Putus &amp; Reset</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="closeModal('modalOwnerBackend')">Batal</button>
+            <button id="btnSaveOwnerBackend" type="submit" class="ar-btn ar-btn-primary ar-btn-sm">Uji &amp; Simpan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 10: KONFIRMASI CUSTOM (PENGGANTI window.confirm)
+       ======================================================================== -->
+  <div id="modalConfirm" class="ar-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="ar-modal" style="max-width:420px;">
+      <div class="ar-modal-head">
+        <h3 id="confirmTitle" class="ar-modal-title">Konfirmasi Tindakan</h3>
+        <button type="button" class="ar-btn ar-btn-outline ar-btn-icon" onclick="closeModal('modalConfirm')" aria-label="Tutup">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="ar-modal-body">
+        <p id="confirmMessage" style="margin:0; color:var(--text-muted);">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+      </div>
+      <div class="ar-modal-foot">
+        <button type="button" class="ar-btn ar-btn-outline" onclick="closeModal('modalConfirm')">Batal</button>
+        <button id="btnConfirmOk" type="button" class="ar-btn ar-btn-danger">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 11: LIGHTBOX ZOOM FOTO DOKUMEN
+       ======================================================================== -->
+  <div id="modalLightbox" class="ar-modal-backdrop" style="z-index:75;" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" onclick="if(event.target===this) closeModal('modalLightbox');">
+    <div class="ar-modal ar-modal-lg" style="background:#0F172A; color:#F8FAFC;">
+      <div class="ar-modal-head" style="border-bottom-color:rgba(255,255,255,0.14);">
+        <h3 id="lightboxTitle" class="ar-modal-title" style="color:#F8FAFC;">Preview Dokumen</h3>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <a id="lightboxOpenTab" href="#" target="_blank" rel="noopener noreferrer" class="ar-btn ar-btn-outline-dark ar-btn-sm">
+            <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+            <span>Buka Tab Baru</span>
+          </a>
+          <button type="button" class="ar-icon-glass-btn" onclick="closeModal('modalLightbox')" aria-label="Tutup preview">
+            <span class="material-symbols-rounded" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+      <div class="ar-modal-body" style="align-items:center; justify-content:center; padding:12px;">
+        <img id="lightboxImg" src="" alt="Perbesar Dokumen" referrerpolicy="no-referrer" style="max-height:74vh; width:auto; max-width:100%; border-radius:var(--radius-md); object-fit:contain;">
+      </div>
+    </div>
+  </div>
+
+  <!-- Library QR Code Ringan + 3 Modul JavaScript Aplikasi -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
+  <script src="/app-core.js" defer></script>
+  <script src="/app-public.js" defer></script>
+  <script src="/app-admin.js" defer></script>
+</body>
+</html>
