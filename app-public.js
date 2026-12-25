@@ -1,5 +1,5 @@
 // ============================================================================
-// ASIX RENTAL MOBIL SENDIRI (ASX-RNT) — Hybrid White-Label v1.0
+// ASIX RENTAL MOBIL SENDIRI (ASX-RNT) — Hybrid White-Label v1.1
 // File Frontend 4 dari 5: app-public.js
 //
 // Tanggung jawab:
@@ -24,13 +24,14 @@
   // ==========================================================================
 
   function switchPublicTab(tabName) {
+    var normalizedTab = tabName === 'lokasi' ? 'info' : tabName;
     var panelMap = {
       home: 'panelPublicHome',
-      lokasi: 'panelPublicLokasi',
       sk: 'panelPublicSk',
-      tracking: 'panelPublicTracking'
+      tracking: 'panelPublicTracking',
+      info: 'panelPublicInfo'
     };
-    var targetId = panelMap[tabName] || 'panelPublicHome';
+    var targetId = panelMap[normalizedTab] || 'panelPublicHome';
     var panels = document.querySelectorAll('.ar-public-panel');
     for (var i = 0; i < panels.length; i++) {
       panels[i].classList.toggle('ar-hidden', panels[i].id !== targetId);
@@ -38,7 +39,11 @@
 
     var btns = document.querySelectorAll('[data-pub-tab]');
     for (var j = 0; j < btns.length; j++) {
-      btns[j].classList.toggle('active', btns[j].getAttribute('data-pub-tab') === tabName);
+      btns[j].classList.toggle('active', btns[j].getAttribute('data-pub-tab') === normalizedTab);
+    }
+
+    if (normalizedTab === 'info' && typeof window.renderRentalQrCard === 'function') {
+      window.renderRentalQrCard(false, 'publicQrCardCanvas');
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -397,7 +402,57 @@
     document.getElementById('bkPakaiAntar').checked = true;
 
     hitungEstimasiBooking();
+    toggleBookingQrisBox();
     window.openModal('modalDetailBooking');
+  }
+
+  function toggleBookingQrisBox() {
+    var selMetode = document.getElementById('bkMetodeBayar');
+    var qrisWrap = document.getElementById('bkQrisWrap');
+    var qrisImg = document.getElementById('bkQrisImg');
+    var qrisOpenBtn = document.getElementById('bkQrisOpenBtn');
+    var qrisEmptyNote = document.getElementById('bkQrisEmptyNote');
+    if (!selMetode || !qrisWrap) return;
+
+    var metode = selMetode.value || 'Transfer';
+    var qrisUrl = (window.APP.pengaturan && window.APP.pengaturan.qris_url)
+      ? String(window.APP.pengaturan.qris_url).trim()
+      : '';
+
+    if (metode === 'QRIS') {
+      if (qrisUrl) {
+        if (qrisImg) qrisImg.src = qrisUrl;
+        if (qrisOpenBtn) qrisOpenBtn.href = qrisUrl;
+        qrisWrap.classList.remove('ar-hidden');
+        if (qrisEmptyNote) qrisEmptyNote.classList.add('ar-hidden');
+      } else {
+        qrisWrap.classList.add('ar-hidden');
+        if (qrisEmptyNote) qrisEmptyNote.classList.remove('ar-hidden');
+      }
+    } else if (metode === 'DP') {
+      if (qrisUrl) {
+        if (qrisImg) qrisImg.src = qrisUrl;
+        if (qrisOpenBtn) qrisOpenBtn.href = qrisUrl;
+        qrisWrap.classList.remove('ar-hidden');
+      } else {
+        qrisWrap.classList.add('ar-hidden');
+      }
+      if (qrisEmptyNote) qrisEmptyNote.classList.add('ar-hidden');
+    } else {
+      qrisWrap.classList.add('ar-hidden');
+      if (qrisEmptyNote) qrisEmptyNote.classList.add('ar-hidden');
+    }
+  }
+
+  function openQrisLightbox() {
+    var qrisUrl = (window.APP.pengaturan && window.APP.pengaturan.qris_url)
+      ? String(window.APP.pengaturan.qris_url).trim()
+      : '';
+    if (!qrisUrl) return;
+    var brand = (window.APP.pengaturan && window.APP.pengaturan.nama_rental) || 'Rental Mobil';
+    if (typeof window.openLightbox === 'function') {
+      window.openLightbox(qrisUrl, 'QRIS Pembayaran — ' + brand);
+    }
   }
 
   function salinRekeningBooking() {
@@ -630,6 +685,8 @@
   window.applyPublicFilter = applyPublicFilter;
   window.loadMorePublicFleet = loadMorePublicFleet;
   window.openDetailArmada = openDetailArmada;
+  window.toggleBookingQrisBox = toggleBookingQrisBox;
+  window.openQrisLightbox = openQrisLightbox;
   window.salinRekeningBooking = salinRekeningBooking;
   window.hitungEstimasiBooking = hitungEstimasiBooking;
   window.handleSubmitBooking = handleSubmitBooking;

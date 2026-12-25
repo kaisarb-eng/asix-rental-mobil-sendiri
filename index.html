@@ -108,12 +108,12 @@
             </div>
           </div>
 
-          <!-- Navigasi Desktop (4 Panel) -->
+          <!-- Navigasi Desktop (4 Panel — Info Rental di paling kanan) -->
           <nav class="ar-nav-links" aria-label="Navigasi Utama">
             <button type="button" class="ar-nav-btn active" data-pub-tab="home" onclick="switchPublicTab('home')">Home</button>
-            <button type="button" class="ar-nav-btn" data-pub-tab="lokasi" onclick="switchPublicTab('lokasi')">Lokasi</button>
             <button type="button" class="ar-nav-btn" data-pub-tab="sk" onclick="switchPublicTab('sk')">Syarat &amp; Ketentuan</button>
             <button type="button" class="ar-nav-btn" data-pub-tab="tracking" onclick="switchPublicTab('tracking')">Cek Status</button>
+            <button type="button" class="ar-nav-btn" data-pub-tab="info" onclick="switchPublicTab('info')">Info Rental</button>
           </nav>
 
           <!-- Aksi Header: Toggle Light/Dark + Ikon Login -->
@@ -141,9 +141,7 @@
           <h1 class="ar-hero-title">
             <span class="ar-hero-lead">BEBAS JALAN MULAI DI SINI BERSAMA </span>
             <span id="heroBrandAnimated" class="ar-hero-brand-wrap">
-              <span class="ar-hero-word" style="--i:0;">ASIX</span>
-              <span class="ar-hero-word" style="--i:1;">RENTAL</span>
-              <span class="ar-hero-word" style="--i:2;">MOBIL</span>
+              <span class="ar-hero-word"><span class="ar-hero-char" style="--c:0;">A</span><span class="ar-hero-char" style="--c:1;">S</span><span class="ar-hero-char" style="--c:2;">I</span><span class="ar-hero-char" style="--c:3;">X</span></span> <span class="ar-hero-word"><span class="ar-hero-char" style="--c:5;">R</span><span class="ar-hero-char" style="--c:6;">E</span><span class="ar-hero-char" style="--c:7;">N</span><span class="ar-hero-char" style="--c:8;">T</span><span class="ar-hero-char" style="--c:9;">A</span><span class="ar-hero-char" style="--c:10;">L</span></span> <span class="ar-hero-word"><span class="ar-hero-char" style="--c:12;">M</span><span class="ar-hero-char" style="--c:13;">O</span><span class="ar-hero-char" style="--c:14;">B</span><span class="ar-hero-char" style="--c:15;">I</span><span class="ar-hero-char" style="--c:16;">L</span></span>
               <span class="ar-hero-underline" aria-hidden="true"></span>
             </span>
           </h1>
@@ -226,18 +224,90 @@
       </section>
     </div>
 
-    <!-- PANEL 2: LOKASI GARASI DINAMIS (GOOGLE MAPS INTERAKTIF) -->
-    <div id="panelPublicLokasi" class="ar-public-panel ar-hidden">
+    <!-- PANEL 4: INFO RENTAL (PROFIL, JAM OPERASIONAL, MEDSOS, KARTU QR & PETA LOKASI) -->
+    <div id="panelPublicInfo" class="ar-public-panel ar-hidden">
       <section class="ar-section">
         <div class="ar-container">
           <div class="ar-section-head">
             <div>
-              <h2 class="ar-section-title">LOKASI GARASI</h2>
-              <p class="ar-section-sub">Klik tombol di bawah atau peta untuk langsung membuka petunjuk arah menuju garasi kami.</p>
+              <h2 class="ar-section-title">INFO RENTAL &amp; LOKASI</h2>
+              <p class="ar-section-sub">Profil lengkap, jam operasional, media sosial, kartu QR katalog siap bagikan, dan peta garasi kami.</p>
             </div>
           </div>
 
-          <div class="ar-card" style="padding:14px;">
+          <div class="ar-info-grid">
+            <!-- Kartu Kiri: Profil, Jam Operasional, Kontak & Medsos -->
+            <div class="ar-card" style="margin-bottom:0; display:flex; flex-direction:column;">
+              <div class="ar-info-profile-head">
+                <span id="infoLogoWrap" class="ar-info-logo">
+                  <span class="material-symbols-rounded" style="font-size:30px;" aria-hidden="true">directions_car</span>
+                </span>
+                <div style="min-width:0;">
+                  <h3 id="infoNamaRental" class="ar-card-title" style="font-size:20px;">Asix Rental Mobil</h3>
+                  <div id="infoTagline" style="font-size:13px; color:var(--text-muted); margin-top:2px;">Sewa Mobil Nyaman, Aman &amp; Terpercaya</div>
+                </div>
+              </div>
+
+              <div class="ar-info-meta-list">
+                <div class="ar-info-meta-item">
+                  <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
+                  <div>
+                    <strong style="font-size:12.5px; display:block;">Jam Operasional</strong>
+                    <span id="infoJamOperasional" style="font-size:13px; color:var(--text-muted);">Setiap Hari, 07.00 - 22.00 WIB</span>
+                  </div>
+                </div>
+
+                <div class="ar-info-meta-item">
+                  <span class="material-symbols-rounded" aria-hidden="true">chat</span>
+                  <div>
+                    <strong style="font-size:12.5px; display:block;">WhatsApp Resmi</strong>
+                    <span id="infoWaAdminText" class="ar-mono" style="font-size:13px; color:var(--text-muted);">-</span>
+                  </div>
+                </div>
+
+                <div class="ar-info-meta-item">
+                  <span class="material-symbols-rounded" aria-hidden="true">location_on</span>
+                  <div>
+                    <strong id="infoNamaGarasiRingkas" style="font-size:12.5px; display:block;">Garasi Utama</strong>
+                    <span id="infoAlamatSingkat" style="font-size:13px; color:var(--text-muted);">-</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="infoSocialWrap" class="ar-social-list ar-hidden"></div>
+
+              <div style="margin-top:auto; padding-top:16px; display:flex; flex-wrap:wrap; gap:10px;">
+                <a id="infoWaAdminBtn" href="#" target="_blank" rel="noopener noreferrer" class="ar-btn ar-btn-success ar-btn-sm">
+                  <span class="material-symbols-rounded" aria-hidden="true">chat</span>
+                  <span>Chat WhatsApp Admin</span>
+                </a>
+                <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="switchPublicTab('home')">
+                  <span class="material-symbols-rounded" aria-hidden="true">directions_car</span>
+                  <span>Lihat Armada</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Kartu Kanan: Kartu QR Code Katalog untuk Dibagikan / Di-scan -->
+            <div class="ar-card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
+              <div class="ar-card-head" style="margin-bottom:10px;">
+                <div>
+                  <h3 class="ar-card-title">Kartu QR Katalog Rental</h3>
+                  <small style="color:var(--text-muted);">Scan atau bagikan gambar QR ini agar teman langsung masuk katalog tanpa ribet.</small>
+                </div>
+              </div>
+              <div class="ar-qr-card-box" style="padding:14px;">
+                <canvas id="publicQrCardCanvas" class="ar-qr-canvas" style="max-width:230px;" width="600" height="780"></canvas>
+                <button type="button" class="ar-btn ar-btn-primary ar-btn-sm" onclick="downloadRentalQrPng('publicQrCardCanvas')">
+                  <span class="material-symbols-rounded" aria-hidden="true">download</span>
+                  <span>Simpan / Bagikan QR (PNG)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kartu Peta Lokasi Garasi Interaktif -->
+          <div class="ar-card" style="padding:14px; margin-bottom:0;">
             <div class="ar-map-frame-wrap">
               <iframe
                 id="lokasiMapIframe"
@@ -353,15 +423,11 @@
       <span id="waFabLabel">Chat Admin</span>
     </a>
 
-    <!-- Bottom Navigation Bar 4 Panel (HP < 768px) -->
+    <!-- Bottom Navigation Bar 4 Panel (HP < 768px — Info Rental di paling kanan) -->
     <nav class="ar-bottom-nav" aria-label="Menu Navigasi Bawah">
       <button type="button" class="ar-bottom-item active" data-pub-tab="home" onclick="switchPublicTab('home')">
         <span class="material-symbols-rounded" aria-hidden="true">home</span>
         <span>Home</span>
-      </button>
-      <button type="button" class="ar-bottom-item" data-pub-tab="lokasi" onclick="switchPublicTab('lokasi')">
-        <span class="material-symbols-rounded" aria-hidden="true">location_on</span>
-        <span>Lokasi</span>
       </button>
       <button type="button" class="ar-bottom-item" data-pub-tab="sk" onclick="switchPublicTab('sk')">
         <span class="material-symbols-rounded" aria-hidden="true">description</span>
@@ -370,6 +436,10 @@
       <button type="button" class="ar-bottom-item" data-pub-tab="tracking" onclick="switchPublicTab('tracking')">
         <span class="material-symbols-rounded" aria-hidden="true">receipt_long</span>
         <span>Cek Status</span>
+      </button>
+      <button type="button" class="ar-bottom-item" data-pub-tab="info" onclick="switchPublicTab('info')">
+        <span class="material-symbols-rounded" aria-hidden="true">storefront</span>
+        <span>Info Rental</span>
       </button>
     </nav>
   </div>
@@ -887,13 +957,34 @@
               </div>
             </div>
 
-            <div class="ar-field" style="margin-top:12px;">
-              <label class="ar-label" for="setAlamatGarasi">Alamat Lengkap Garasi</label>
-              <input id="setAlamatGarasi" type="text" class="ar-input">
+            <div class="ar-form-grid-2" style="margin-top:12px;">
+              <div class="ar-field">
+                <label class="ar-label" for="setAlamatGarasi">Alamat Lengkap Garasi</label>
+                <input id="setAlamatGarasi" type="text" class="ar-input">
+              </div>
+              <div class="ar-field">
+                <label class="ar-label" for="setJamOperasional">Jam Operasional Rental</label>
+                <input id="setJamOperasional" type="text" class="ar-input" placeholder="Contoh: Setiap Hari, 07.00 - 22.00 WIB">
+              </div>
+            </div>
+
+            <div class="ar-form-grid-3" style="margin-top:12px;">
+              <div class="ar-field">
+                <label class="ar-label" for="setIgUrl">Link Instagram (Opsional)</label>
+                <input id="setIgUrl" type="text" class="ar-input" placeholder="https://instagram.com/akunanda">
+              </div>
+              <div class="ar-field">
+                <label class="ar-label" for="setTiktokUrl">Link TikTok (Opsional)</label>
+                <input id="setTiktokUrl" type="text" class="ar-input" placeholder="https://tiktok.com/@akunanda">
+              </div>
+              <div class="ar-field">
+                <label class="ar-label" for="setFbUrl">Link Facebook (Opsional)</label>
+                <input id="setFbUrl" type="text" class="ar-input" placeholder="https://facebook.com/halamananda">
+              </div>
             </div>
 
             <div class="ar-field" style="margin-top:12px;">
-              <label class="ar-label" for="setRekening">Info Rekening Bank / QRIS</label>
+              <label class="ar-label" for="setRekening">Info Rekening Bank / Pembayaran</label>
               <textarea id="setRekening" class="ar-textarea"></textarea>
             </div>
 
@@ -902,24 +993,31 @@
               <textarea id="setSyarat" class="ar-textarea"></textarea>
             </div>
 
-            <div class="ar-form-grid-2" style="margin-top:12px;">
-              <div class="ar-field">
-                <label class="ar-label" for="setLogoUrl">URL Logo (Opsional / Link Google Drive)</label>
-                <input id="setLogoUrl" type="text" class="ar-input" placeholder="Tempel link share Google Drive atau upload file di samping">
-              </div>
-              <div class="ar-field">
-                <label class="ar-label" for="setWaSupport">Nomor WA Support / Bantuan (Footer)</label>
-                <input id="setWaSupport" type="text" class="ar-input ar-mono" placeholder="0851-1314-8357">
-              </div>
+            <div class="ar-field" style="margin-top:12px;">
+              <label class="ar-label" for="setWaSupport">Nomor WA Support / Bantuan (Footer)</label>
+              <input id="setWaSupport" type="text" class="ar-input ar-mono" placeholder="0851-1314-8357">
             </div>
 
-            <div class="ar-field" style="margin-top:12px;">
-              <label class="ar-label">Upload Logo Rental (Kompres otomatis &amp; sinkron Favicon HP/Laptop)</label>
-              <div class="ar-upload-box">
-                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                  <img id="setLogoPreview" class="ar-upload-preview ar-hidden" style="width:72px; height:72px;" alt="Preview Logo" referrerpolicy="no-referrer" loading="lazy">
-                  <input id="setLogoFile" type="file" accept="image/*" onchange="handlePreviewCompressFile(this, 'setLogoPreview', 'logo', 400)">
-                  <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="resetLogoSetting()">Reset Logo Default</button>
+            <div class="ar-form-grid-2" style="margin-top:12px;">
+              <div class="ar-field">
+                <label class="ar-label">Upload Logo Rental (Otomatis sinkron Favicon HP/Laptop)</label>
+                <div class="ar-upload-box">
+                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <img id="setLogoPreview" class="ar-upload-preview ar-hidden" style="width:72px; height:72px;" alt="Preview Logo" referrerpolicy="no-referrer" loading="lazy">
+                    <input id="setLogoFile" type="file" accept="image/*" onchange="handlePreviewCompressFile(this, 'setLogoPreview', 'logo', 400)">
+                    <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="resetLogoSetting()">Reset Logo</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ar-field">
+                <label class="ar-label">Upload Gambar QRIS (Tampil otomatis di Form Order)</label>
+                <div class="ar-upload-box">
+                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <img id="setQrisPreview" class="ar-upload-preview ar-hidden" style="width:72px; height:72px; object-fit:contain; background:#fff;" alt="Preview QRIS" referrerpolicy="no-referrer" loading="lazy">
+                    <input id="setQrisFile" type="file" accept="image/*" onchange="handlePreviewCompressFile(this, 'setQrisPreview', 'qris', 800)">
+                    <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="resetQrisSetting()">Hapus QRIS</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1037,7 +1135,7 @@
             </div>
             <div class="ar-field">
               <label class="ar-label" for="bkMetodeBayar">Metode Pembayaran *</label>
-              <select id="bkMetodeBayar" class="ar-select">
+              <select id="bkMetodeBayar" class="ar-select" onchange="toggleBookingQrisBox()">
                 <option value="Transfer">Transfer Bank</option>
                 <option value="QRIS">QRIS</option>
                 <option value="DP">DP (Uang Muka)</option>
@@ -1082,6 +1180,31 @@
               <input id="bkFileSim" type="file" accept="image/*" onchange="handlePreviewCompressFile(this, 'bkPreviewSim', 'bk_sim', 800)">
               <img id="bkPreviewSim" class="ar-upload-preview ar-hidden" alt="Preview Dokumen SIM" referrerpolicy="no-referrer" loading="lazy">
             </div>
+          </div>
+
+          <!-- Kotak QRIS Pembayaran (Muncul otomatis saat pilih metode QRIS / DP) -->
+          <div id="bkQrisWrap" class="ar-qris-box ar-hidden">
+            <div>
+              <strong style="font-size:14px; display:block;">Scan QRIS Pembayaran</strong>
+              <small style="color:var(--text-muted);">Scan langsung atau simpan gambar QRIS ini untuk dibayar lewat m-Banking / e-Wallet, lalu unggah bukti bayar di bawah.</small>
+            </div>
+            <div class="ar-qris-frame">
+              <img id="bkQrisImg" class="ar-qris-img" src="" alt="QRIS Pembayaran Rental" referrerpolicy="no-referrer" loading="lazy" onclick="openQrisLightbox()">
+            </div>
+            <div class="ar-qris-actions">
+              <button type="button" class="ar-btn ar-btn-outline ar-btn-sm" onclick="openQrisLightbox()">
+                <span class="material-symbols-rounded" aria-hidden="true">zoom_in</span>
+                <span>Perbesar QRIS</span>
+              </button>
+              <a id="bkQrisOpenBtn" href="#" target="_blank" rel="noopener noreferrer" class="ar-btn ar-btn-primary ar-btn-sm">
+                <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+                <span>Buka / Simpan QRIS</span>
+              </a>
+            </div>
+          </div>
+
+          <div id="bkQrisEmptyNote" class="ar-hidden" style="font-size:12.5px; color:var(--st-warning); background:var(--st-warning-bg); padding:10px 12px; border-radius:var(--radius-md); border:1px solid rgba(217,119,6,0.3);">
+            Gambar QRIS belum diunggah oleh admin rental. Silakan gunakan <strong>Transfer Bank</strong> sesuai info rekening di atas atau konfirmasi via WhatsApp.
           </div>
 
           <div class="ar-upload-box">

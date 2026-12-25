@@ -1,5 +1,5 @@
 // ============================================================================
-// ASIX RENTAL MOBIL SENDIRI (ASX-RNT) — Hybrid White-Label v1.0
+// ASIX RENTAL MOBIL SENDIRI (ASX-RNT) — Hybrid White-Label v1.1
 // File Frontend 5 dari 5: app-admin.js
 //
 // Tanggung jawab:
@@ -1195,6 +1195,8 @@
       var p = res.pengaturan;
       window.APP.uploads.logo = '';
       window.APP.uploads.reset_logo = false;
+      window.APP.uploads.qris = '';
+      window.APP.uploads.reset_qris = false;
 
       document.getElementById('setNamaRental').value = p.nama_rental || '';
       document.getElementById('setTagline').value = p.tagline || '';
@@ -1214,9 +1216,15 @@
       document.getElementById('setNamaGarasi').value = p.nama_garasi || '';
       document.getElementById('setAlamatGarasi').value = p.alamat_garasi || '';
       document.getElementById('setLokasiKoordinat').value = p.lokasi_koordinat || '';
+      document.getElementById('setJamOperasional').value = p.jam_operasional || '';
+
+      var medsos = AR.parseMedsosObj ? AR.parseMedsosObj(p.link_medsos) : { instagram: '', tiktok: '', facebook: '' };
+      document.getElementById('setIgUrl').value = medsos.instagram || '';
+      document.getElementById('setTiktokUrl').value = medsos.tiktok || '';
+      document.getElementById('setFbUrl').value = medsos.facebook || '';
+
       document.getElementById('setRekening').value = p.rekening_info || '';
       document.getElementById('setSyarat').value = p.syarat_ketentuan || '';
-      document.getElementById('setLogoUrl').value = (p.logo_url && p.logo_url !== 'placeholder') ? p.logo_url : '';
 
       var prev = document.getElementById('setLogoPreview');
       if (p.logo_url && p.logo_url !== 'placeholder') {
@@ -1224,6 +1232,16 @@
         prev.classList.remove('ar-hidden');
       } else {
         prev.classList.add('ar-hidden');
+      }
+
+      var prevQris = document.getElementById('setQrisPreview');
+      if (prevQris) {
+        if (p.qris_url) {
+          prevQris.src = p.qris_url;
+          prevQris.classList.remove('ar-hidden');
+        } else {
+          prevQris.classList.add('ar-hidden');
+        }
       }
 
       AR.applyBrandingPengaturan(p);
@@ -1238,9 +1256,17 @@
     window.APP.uploads.logo = '';
     window.APP.uploads.reset_logo = true;
     document.getElementById('setLogoFile').value = '';
-    document.getElementById('setLogoUrl').value = '';
     document.getElementById('setLogoPreview').classList.add('ar-hidden');
     AR.showToast('Logo akan direset ke default saat Anda klik Simpan.', 'info');
+  }
+
+  function resetQrisSetting() {
+    var AR = getAR();
+    window.APP.uploads.qris = '';
+    window.APP.uploads.reset_qris = true;
+    document.getElementById('setQrisFile').value = '';
+    document.getElementById('setQrisPreview').classList.add('ar-hidden');
+    AR.showToast('Gambar QRIS akan dihapus saat Anda klik Simpan.', 'info');
   }
 
   function handleSavePengaturan() {
@@ -1250,7 +1276,6 @@
     if (!/^#[0-9A-Fa-f]{6}$/.test(accentHex)) accentHex = '#0D9488';
 
     var themeChoice = document.getElementById('setTheme').value === 'dark' ? 'dark' : 'light';
-    var logoUrlInput = (document.getElementById('setLogoUrl').value || '').trim();
 
     var payload = {
       nama_rental: document.getElementById('setNamaRental').value.trim(),
@@ -1264,14 +1289,21 @@
       tarif_sopir_harian: document.getElementById('setTarifSopir').value,
       theme: themeChoice,
       accent_color: accentHex,
+      jam_operasional: document.getElementById('setJamOperasional').value.trim(),
+      link_medsos: {
+        instagram: document.getElementById('setIgUrl').value.trim(),
+        tiktok: document.getElementById('setTiktokUrl').value.trim(),
+        facebook: document.getElementById('setFbUrl').value.trim()
+      },
       nama_garasi: document.getElementById('setNamaGarasi').value.trim(),
       alamat_garasi: document.getElementById('setAlamatGarasi').value.trim(),
       lokasi_koordinat: document.getElementById('setLokasiKoordinat').value.trim(),
       rekening_info: document.getElementById('setRekening').value.trim(),
       syarat_ketentuan: document.getElementById('setSyarat').value.trim(),
-      logo_url: logoUrlInput || 'placeholder',
       logo_base64: window.APP.uploads.logo,
-      reset_logo: window.APP.uploads.reset_logo
+      reset_logo: window.APP.uploads.reset_logo,
+      qris_base64: window.APP.uploads.qris,
+      reset_qris: window.APP.uploads.reset_qris
     };
 
     AR.setBtnLoading('btnSimpanPengaturan', true, 'Menyimpan...');
@@ -1284,18 +1316,32 @@
 
       window.APP.uploads.logo = '';
       window.APP.uploads.reset_logo = false;
+      window.APP.uploads.qris = '';
+      window.APP.uploads.reset_qris = false;
       document.getElementById('setLogoFile').value = '';
+      document.getElementById('setQrisFile').value = '';
 
       // Terapkan tema pilihan admin langsung pada perangkat ini juga
       AR.applyTheme(themeChoice, true);
       AR.applyBrandingPengaturan(res.pengaturan);
 
-      // Update preview logo & URL logo bila baru upload ke Drive
+      // Update preview logo & QRIS bila baru upload atau dihapus
+      var prev = document.getElementById('setLogoPreview');
       if (res.pengaturan.logo_url && res.pengaturan.logo_url !== 'placeholder') {
-        document.getElementById('setLogoUrl').value = res.pengaturan.logo_url;
-        var prev = document.getElementById('setLogoPreview');
         prev.src = res.pengaturan.logo_url;
         prev.classList.remove('ar-hidden');
+      } else {
+        prev.classList.add('ar-hidden');
+      }
+
+      var prevQris = document.getElementById('setQrisPreview');
+      if (prevQris) {
+        if (res.pengaturan.qris_url) {
+          prevQris.src = res.pengaturan.qris_url;
+          prevQris.classList.remove('ar-hidden');
+        } else {
+          prevQris.classList.add('ar-hidden');
+        }
       }
 
       // Refresh cache publik agar langsung sinkron saat pindah ke beranda
@@ -1305,7 +1351,7 @@
         AR.savePublicCache(cached);
       }
 
-      // Perbarui Kartu QR Code PNG dengan brand & warna terbaru
+      // Perbarui Kartu QR Code PNG (Admin & Publik) dengan brand & warna terbaru
       if (typeof window.renderRentalQrCard === 'function') {
         window.renderRentalQrCard();
       }
@@ -1354,5 +1400,6 @@
   window.handleExportCSV = handleExportCSV;
   window.handleExportPDF = handleExportPDF;
   window.resetLogoSetting = resetLogoSetting;
+  window.resetQrisSetting = resetQrisSetting;
   window.handleSavePengaturan = handleSavePengaturan;
 })();

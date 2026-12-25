@@ -1,5 +1,5 @@
 // ============================================================================
-// ASIX RENTAL MOBIL SENDIRI (ASX-RNT) — Hybrid White-Label v1.0
+// ASIX RENTAL MOBIL SENDIRI (ASX-RNT) — Hybrid White-Label v1.1
 // File Frontend 3 dari 5: app-core.js
 //
 // Tanggung jawab:
@@ -34,8 +34,11 @@
     wa_admin: '6285113148357',
     wa_support: '0851-1314-8357',
     logo_url: 'placeholder',
+    qris_url: '',
     theme: 'light',
     accent_color: '#0D9488',
+    jam_operasional: 'Setiap Hari, 07.00 - 22.00 WIB (Booking Online 24 Jam)',
+    link_medsos: '{"instagram":"","tiktok":"","facebook":""}',
     nama_garasi: 'Garasi Utama Asix Rental Mobil',
     alamat_garasi: 'Alamat garasi belum diatur',
     lokasi_koordinat: '-7.4539179, 112.6833862',
@@ -65,7 +68,9 @@
       arm_utama: '',
       arm_galeri: [],
       logo: '',
-      reset_logo: false
+      reset_logo: false,
+      qris: '',
+      reset_qris: false
     },
     confirmCallback: null
   };
@@ -432,6 +437,7 @@
     compressImageFile(inputEl.files[0], maxSide || 800, function (dataUrl) {
       window.APP.uploads[storeKey] = dataUrl;
       if (storeKey === 'logo') window.APP.uploads.reset_logo = false;
+      if (storeKey === 'qris') window.APP.uploads.reset_qris = false;
       var img = document.getElementById(previewId);
       if (img) {
         img.src = dataUrl;
@@ -552,11 +558,96 @@
     if (!wrap) return;
     var words = String(brandName || 'ASIX RENTAL MOBIL').trim().split(/\s+/).filter(Boolean);
     var html = '';
+    var charIdx = 0;
     for (var i = 0; i < words.length; i++) {
-      html += '<span class="ar-hero-word" style="--i:' + i + ';">' + escHtml(words[i]) + '</span>' + (i < words.length - 1 ? ' ' : '');
+      var charsHtml = '';
+      var word = words[i];
+      for (var c = 0; c < word.length; c++) {
+        charsHtml += '<span class="ar-hero-char" style="--c:' + charIdx + ';">' + escHtml(word.charAt(c)) + '</span>';
+        charIdx++;
+      }
+      html += '<span class="ar-hero-word">' + charsHtml + '</span>' + (i < words.length - 1 ? ' ' : '');
+      charIdx++;
     }
     html += '<span class="ar-hero-underline" aria-hidden="true"></span>';
     wrap.innerHTML = html;
+  }
+
+  function parseMedsosObj(raw) {
+    var out = { instagram: '', tiktok: '', facebook: '' };
+    if (!raw) return out;
+    var obj = raw;
+    if (typeof raw === 'string') {
+      try { obj = JSON.parse(raw); } catch (e) { return out; }
+    }
+    if (obj && typeof obj === 'object') {
+      out.instagram = String(obj.instagram || '').trim();
+      out.tiktok = String(obj.tiktok || '').trim();
+      out.facebook = String(obj.facebook || '').trim();
+    }
+    return out;
+  }
+
+  function normalizeSocialUrl(raw, platform) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return s;
+    if (s.indexOf('.') !== -1) return 'https://' + s;
+    var handle = s.replace(/^@+/, '');
+    if (platform === 'instagram') return 'https://instagram.com/' + handle;
+    if (platform === 'tiktok') return 'https://tiktok.com/@' + handle;
+    if (platform === 'facebook') return 'https://facebook.com/' + handle;
+    return 'https://' + s;
+  }
+
+  function renderInfoRentalPanel(cfg, logoInner) {
+    var brandName = cfg.nama_rental || 'Asix Rental Mobil';
+    var tagline = cfg.tagline || 'Sewa Mobil Nyaman, Aman & Terpercaya';
+    var jamOp = cfg.jam_operasional || 'Setiap Hari, 07.00 - 22.00 WIB (Booking Online 24 Jam)';
+    var namaGarasi = cfg.nama_garasi || ('Garasi ' + brandName);
+    var alamat = cfg.alamat_garasi || '-';
+    var waAdminDigits = normalizePhoneDigits(cfg.wa_admin);
+    var waDisplay = String(cfg.wa_admin || waAdminDigits).trim();
+
+    var elLogo = document.getElementById('infoLogoWrap');
+    var elNama = document.getElementById('infoNamaRental');
+    var elTag = document.getElementById('infoTagline');
+    var elJam = document.getElementById('infoJamOperasional');
+    var elWaText = document.getElementById('infoWaAdminText');
+    var elWaBtn = document.getElementById('infoWaAdminBtn');
+    var elGarasiRingkas = document.getElementById('infoNamaGarasiRingkas');
+    var elAlamatSingkat = document.getElementById('infoAlamatSingkat');
+    var elSocial = document.getElementById('infoSocialWrap');
+
+    if (elLogo && logoInner) elLogo.innerHTML = logoInner;
+    if (elNama) elNama.textContent = brandName;
+    if (elTag) elTag.textContent = tagline;
+    if (elJam) elJam.textContent = jamOp;
+    if (elWaText) elWaText.textContent = '+' + waAdminDigits.replace(/^62/, '62 ');
+    if (elWaBtn) {
+      elWaBtn.href = 'https://wa.me/' + waAdminDigits + '?text=' + encodeURIComponent('Halo Admin ' + brandName + ', saya ingin menanyakan info sewa mobil.');
+    }
+    if (elGarasiRingkas) elGarasiRingkas.textContent = namaGarasi;
+    if (elAlamatSingkat) elAlamatSingkat.textContent = alamat;
+
+    if (elSocial) {
+      var medsos = parseMedsosObj(cfg.link_medsos);
+      var links = [
+        { key: 'instagram', label: 'Instagram', icon: 'photo_camera', url: normalizeSocialUrl(medsos.instagram, 'instagram') },
+        { key: 'tiktok', label: 'TikTok', icon: 'music_note', url: normalizeSocialUrl(medsos.tiktok, 'tiktok') },
+        { key: 'facebook', label: 'Facebook', icon: 'thumb_up', url: normalizeSocialUrl(medsos.facebook, 'facebook') }
+      ];
+      var html = '';
+      for (var i = 0; i < links.length; i++) {
+        if (!links[i].url) continue;
+        html += '<a href="' + escHtml(links[i].url) + '" target="_blank" rel="noopener noreferrer" class="ar-social-btn">' +
+          '<span class="material-symbols-rounded" style="font-size:16px;" aria-hidden="true">' + links[i].icon + '</span>' +
+          '<span>' + links[i].label + '</span>' +
+        '</a>';
+      }
+      elSocial.innerHTML = html;
+      elSocial.classList.toggle('ar-hidden', !html);
+    }
   }
 
   function updateLokasiPanel(cfg) {
@@ -625,8 +716,10 @@
     renderHeroBrandExecutive(brandName);
     renderRunningText(p.pengumuman);
 
-    // Lokasi, S&K, Rekening, Biaya
+    // Info Rental, Lokasi, S&K, Rekening, Biaya & Kartu QR Publik
     updateLokasiPanel(p);
+    renderInfoRentalPanel(p, logoInner);
+    renderRentalQrCard();
     var elSk = document.getElementById('skPublicText');
     var elRek = document.getElementById('rekeningPublicText');
     var elAntar = document.getElementById('infoBiayaAntar');
@@ -809,8 +902,7 @@
     ctx.fillText('Powered by Asix Studio  •  ' + (window.APP.pengaturan.wa_support || '0851-1314-8357'), cx, 742);
   }
 
-  function renderRentalQrCard(skipRemoteLogo) {
-    var canvas = document.getElementById('qrCardCanvas');
+  function renderSingleQrCanvas(canvas, skipRemoteLogo) {
     if (!canvas) return;
     var ctx = canvas.getContext('2d');
     var W = canvas.width;
@@ -835,8 +927,17 @@
     }
   }
 
-  function downloadRentalQrPng() {
-    var canvas = document.getElementById('qrCardCanvas');
+  function renderRentalQrCard(skipRemoteLogo, specificCanvasId) {
+    var ids = specificCanvasId ? [specificCanvasId] : ['qrCardCanvas', 'publicQrCardCanvas'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el) renderSingleQrCanvas(el, !!skipRemoteLogo);
+    }
+  }
+
+  function downloadRentalQrPng(canvasId) {
+    var targetId = (typeof canvasId === 'string' && canvasId) ? canvasId : 'qrCardCanvas';
+    var canvas = document.getElementById(targetId) || document.getElementById('qrCardCanvas') || document.getElementById('publicQrCardCanvas');
     if (!canvas) return;
     var slug = String(window.APP.pengaturan.nama_rental || 'Rental_Mobil').replace(/[^a-zA-Z0-9_-]+/g, '_');
     var filename = 'QR_Katalog_' + slug + '.png';
@@ -855,7 +956,7 @@
       triggerDownload(canvas.toDataURL('image/png'));
     } catch (secErr) {
       // Jika logo eksternal memicu CORS taint, gambar ulang tanpa remote logo lalu ekspor PNG
-      renderRentalQrCard(true);
+      renderSingleQrCanvas(canvas, true);
       try {
         triggerDownload(canvas.toDataURL('image/png'));
       } catch (e2) {
@@ -1093,6 +1194,7 @@
     applyTheme: applyTheme,
     saveSessionLocal: saveSessionLocal,
     saveActiveViewMode: saveActiveViewMode,
+    parseMedsosObj: parseMedsosObj,
     savePublicCache: savePublicCache,
     readPublicCache: readPublicCache
   };
